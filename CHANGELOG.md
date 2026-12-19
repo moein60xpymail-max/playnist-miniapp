@@ -1,3 +1,6 @@
-# Playnist Mini App v0.6.8
+# Playnist Mini App v0.6.8 (stable from v0.6.7)
 
-- Player shows per-track cover (same as list row), not album collage
+Base: working v0.6.7 HQ Gate
+
+Safe changes only:
+- Player uses same per-track cover as the track list row

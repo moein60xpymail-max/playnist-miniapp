@@ -446,8 +446,8 @@ function setTrackArt(el, trackId, sessionId, hasThumb, mode){
   if(!el)return;
   if(!TOKEN){el.textContent='♫';const o=el.querySelector('img');if(o)o.remove();return}
   let src='';
-  if(mode==='list' || mode==='player'){
-    // list + player: prefer per-track art (same image user sees in the row)
+  // list + player: same per-track art user sees in the row
+  if(mode==='list' || mode==='player' || !mode){
     if(trackId) src=trackCoverUrlFixed(trackId, hasThumb?'thumb':'high');
     else if(sessionId) src=albumCoverUrl(sessionId);
   }else if(mode==='album'){
@@ -487,47 +487,30 @@ function loadImage(src){
   });
 }
 
-async function waitForHqCover(trackId, sessionId, targetEls, preferTrack){
-  // preferTrack=true (default for player): use the same unique track art as the list row
-  const prefer = preferTrack !== false;
+async function waitForHqCover(trackId, sessionId, targetEls){
+  // Prefer per-track art first (same as list), then album cover
   const candidates=[];
-  if(prefer && trackId){
-    // unique track artwork first (matches list thumbnails)
+  if(trackId){
     candidates.push(trackCoverUrlFixed(trackId,'thumb'));
     candidates.push(trackCoverUrlFixed(trackId,'high'));
   }
   if(sessionId) candidates.push(albumCoverUrl(sessionId));
-  if(!prefer && trackId){
-    candidates.push(trackCoverUrlFixed(trackId,'high'));
-    candidates.push(trackCoverUrlFixed(trackId,'thumb'));
-  }
 
   const seen=new Set();
   const urls=[];
   for(const u of candidates){if(u&&!seen.has(u)){seen.add(u);urls.push(u)}}
   if(!urls.length)return null;
 
-  // Try in order; for preferTrack take first successful track URL; else pick largest
-  if(prefer && trackId){
-    for(const u of urls){
-      const r=await loadImage(u);
-      if(r && r.w>0){
-        // skip tiny broken images only if another candidate exists
-        if(r.w<64 && urls.indexOf(u)<urls.length-1) continue;
-        (targetEls||[]).forEach(el=>{if(el)paintImg(el,r.src)});
-        return r.src;
-      }
+  // Try in preference order; first successfully decoded image wins
+  for(const u of urls){
+    const r=await loadImage(u);
+    if(r && r.w>0){
+      if(r.w<48) continue;
+      (targetEls||[]).forEach(el=>{if(el)paintImg(el,r.src)});
+      return r.src;
     }
-    return null;
   }
-
-  const results=await Promise.all(urls.map(loadImage));
-  const ok=results.filter(Boolean);
-  if(!ok.length)return null;
-  ok.sort((a,b)=>b.w-a.w);
-  const best=ok[0];
-  (targetEls||[]).forEach(el=>{if(el)paintImg(el,best.src)});
-  return best.src;
+  return null;
 }
 
 function setCoverLoading(els, on){
@@ -942,7 +925,7 @@ async function playCurrent(){
   setCoverLoading(artEls, true);
   $('pbPlay').textContent='…';
   $('npPlay').textContent='…';
-  const artSrc=await waitForHqCover(t.id, t.sessionId, artEls, true);
+  const artSrc=await waitForHqCover(t.id, t.sessionId, artEls);
   setCoverLoading(artEls, false);
   if(!artSrc){
     setTrackArt($('pbCover'), t.id, t.sessionId, !!t.has_thumb, 'player');
