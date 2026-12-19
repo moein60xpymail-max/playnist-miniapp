@@ -3,107 +3,744 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#100d18"><title>Playnist</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
-
 <style>
-:root{color-scheme:dark;--bg:#100d18;--panel:#1b1626;--panel2:#241c32;--purple:#9b69f5;--purple2:#c1a0ff;--muted:#a79bb8;--line:#342944;--white:#f8f4ff;--green:#73d6a0;--red:#ff8e9b}*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 85% -15%,#382052 0,transparent 42%),var(--bg);color:var(--white);font-family:Tahoma,Arial,sans-serif;min-height:100vh;padding-bottom:calc(82px + env(safe-area-inset-bottom));-webkit-tap-highlight-color:transparent}.wrap{max-width:680px;margin:auto;padding:18px 15px}.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px}.brand{display:flex;gap:11px;align-items:center}.logo{width:43px;height:43px;border-radius:15px;background:linear-gradient(145deg,#b78aff,#6336a8);display:grid;place-items:center;font-size:23px}.brand b{font-size:17px}.brand small{display:block;color:var(--muted);font-size:10px;margin-top:4px}.avatar{border:1px solid var(--line);border-radius:50%;width:38px;height:38px;display:grid;place-items:center;color:var(--purple2);font-size:11px}.page{display:none}.page.active{display:block;animation:fade .16s ease}@keyframes fade{from{opacity:.6;transform:translateY(4px)}to{opacity:1;transform:none}}.hello{margin:8px 0 17px}.hello h1{font-size:23px;margin:0 0 7px}.hello p{color:var(--muted);font-size:12px;margin:0;line-height:1.9}.banner{background:linear-gradient(120deg,#382353,#21182e 70%);border:1px solid #63458a;border-radius:19px;padding:17px;margin:17px 0 20px}.banner strong{font-size:14px}.banner p{font-size:11px;color:#d4c4e8;line-height:1.9;margin:8px 0 0}.section-head{display:flex;justify-content:space-between;align-items:center;margin:21px 0 11px}.section-head h2{font-size:14px;margin:0}.section-head span{font-size:10px;color:var(--muted)}.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}.stat{background:linear-gradient(145deg,#211a2d,#191421);border:1px solid var(--line);border-radius:16px;padding:14px}.stat .ico{font-size:17px;color:var(--purple2)}.stat b{display:block;font-size:21px;margin:8px 0 4px}.stat small{font-size:10px;color:var(--muted)}.quick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.quick button,.action{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:13px 5px;color:var(--white);font:inherit}.quick i{font-style:normal;font-size:20px;display:block;margin-bottom:7px}.quick span{font-size:10px}.status{border:1px solid var(--line);background:var(--panel);border-radius:14px;padding:12px;color:var(--muted);font-size:11px;line-height:1.9;margin-top:15px}.status b{display:block;color:var(--purple2);font-size:12px}.loginbox{margin-top:12px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px}.loginbox label{display:block;color:var(--muted);font-size:11px;margin:10px 0 0}.field{width:100%;min-height:48px;padding:13px 14px;border-radius:13px;background:#120f1b;border:1px solid var(--line);color:white;font:16px Tahoma,Arial,sans-serif;outline:none;margin:7px 0 5px;direction:auto;touch-action:manipulation}.field:focus{border-color:var(--purple);box-shadow:0 0 0 2px #9b69f522}.field::placeholder{color:#81758f;font-size:12px}.primary{width:100%;border:0;border-radius:13px;background:linear-gradient(120deg,#a879f7,#7044b5);color:white;padding:14px;font:inherit;font-weight:bold;margin-top:8px;min-height:46px}.toolbar{display:flex;gap:8px;align-items:center;margin:8px 0 11px}.toolbar .field{margin:0;flex:1;min-width:0}.sortbox{background:var(--panel2);border:1px solid var(--line);border-radius:12px;color:var(--white);padding:13px 8px;font:12px Tahoma;max-width:125px;min-height:48px}.resultline{font-size:10px;color:var(--muted);margin:9px 2px 12px}.list{display:grid;gap:9px}.card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:13px;cursor:pointer;transition:border-color .15s}.card:active{border-color:var(--purple)}.cardtop{display:flex;align-items:center;gap:11px}.cover{width:44px;height:44px;flex:none;border-radius:12px;background:linear-gradient(135deg,#7145a2,#29203a);display:grid;place-items:center;font-size:19px}.meta{flex:1;min-width:0}.meta b{font-size:12px;display:block;overflow-wrap:anywhere}.meta small{display:block;color:var(--muted);font-size:10px;margin-top:5px;line-height:1.7}.pill{background:#302342;color:#d6c0f5;padding:6px 8px;border-radius:20px;font-size:9px;white-space:nowrap}.empty{padding:19px;text-align:center;color:var(--muted);font-size:11px;border:1px dashed var(--line);border-radius:14px;line-height:2}.detail{display:none;border-top:1px solid var(--line);margin-top:12px;padding-top:12px}.card.open .detail{display:block}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.cell{background:#120f1b;border-radius:10px;padding:9px;font-size:10px;color:var(--muted);overflow-wrap:anywhere}.cell b{display:block;color:var(--purple2);font-size:12px;margin-bottom:4px}.detailActions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}.miniBtn{border:1px solid var(--line);background:var(--panel2);color:var(--purple2);border-radius:10px;padding:9px 11px;font:11px Tahoma}.back{background:none;border:0;color:var(--purple2);font:12px Tahoma;padding:7px 0 12px}.letterbar{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:thin}.letterbar button{flex:none;background:var(--panel2);border:1px solid var(--line);color:var(--purple2);border-radius:9px;padding:7px 10px;font:11px Tahoma}.letterbar button.active{background:var(--purple);color:white;border-color:var(--purple)}.notice{border:1px dashed #5d4778;border-radius:15px;padding:16px;color:var(--muted);font-size:11px;line-height:2;margin-top:12px}.notice b{display:block;color:var(--purple2);font-size:12px;margin-bottom:4px}.nav{position:fixed;bottom:0;left:0;right:0;background:#171220ed;backdrop-filter:blur(16px);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:8px 3px calc(8px + env(safe-area-inset-bottom));z-index:5}.nav button{background:none;border:0;color:#91869f;font:10px Tahoma;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:54px;padding:3px}.nav em{font-style:normal;font-size:18px}.nav button.active{color:var(--purple2)}.hidden{display:none!important}.subtle{font-size:10px;color:var(--muted);line-height:1.9}@media(min-width:520px){.stats{grid-template-columns:repeat(4,1fr)}}
-</style></head>
-<body><main class="wrap">
-<header class="top"><div class="brand"><div class="logo">♫</div><div><b>PLAYNIST</b><small>Music archive manager</small></div></div><div class="avatar">M9</div></header>
-<section id="home" class="page active"><div class="hello"><h1>مرکز مدیریت موسیقی</h1><p>وضعیت آرشیوها و هنرمندان متصل به بات.</p></div><div class="banner"><strong>Playnist — کتابخانهٔ آرشیو تو</strong><p>جست‌وجو، بررسی و دسته‌بندی آرشیوهای ثبت‌شده. اطلاعات فقط از بات دریافت می‌شوند.</p></div><div class="section-head"><h2>آمار کلی</h2><button class="miniBtn" id="refreshBtn">↻ تازه‌سازی</button></div><div class="stats"><div class="stat"><div class="ico">♫</div><b id="statTracks">—</b><small>آهنگ‌های شمارش‌شده</small></div><div class="stat"><div class="ico">▣</div><b id="statAlbums">—</b><small>آلبوم‌ها</small></div><div class="stat"><div class="ico">♬</div><b id="statArtists">—</b><small>آرتیست‌ها</small></div><div class="stat"><div class="ico">▤</div><b id="statArchives">—</b><small>آرشیوها</small></div></div><div class="section-head"><h2>دسترسی سریع</h2></div><div class="quick"><button data-go="library"><i>⌕</i><span>جست‌وجو</span></button><button data-go="artists"><i>♬</i><span>آرتیست‌ها</span></button><button data-go="archives"><i>▤</i><span>آرشیوها</span></button><button data-go="importer"><i>＋</i><span>ورود آلبوم</span></button></div><div class="status" id="connectionStatus"><b>وضعیت اتصال</b><span>در حال بررسی نشست…</span></div><div class="loginbox" id="loginBox"><label for="apiUrl">آدرس API</label><input id="apiUrl" class="field" type="url" inputmode="url" autocomplete="url" placeholder="https://your-api.onrender.com" dir="ltr"><label for="loginCode">کد یک‌بارمصرف بات</label><input id="loginCode" class="field" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="کد شش‌رقمی" dir="ltr"><button class="primary" id="connectBtn">اتصال امن</button></div></section>
-<section id="library" class="page"><div class="hello"><h1>جست‌وجوی آرشیو</h1><p>جست‌وجو در نام آرتیست‌ها، نام کاربری و شناسهٔ کانال‌های دریافت‌شده.</p></div><input id="globalSearch" class="field" type="search" enterkeyhint="search" autocomplete="off" placeholder="نام آرتیست، یوزرنیم یا شناسه…"><div id="globalResult" class="resultline"></div><div id="globalList" class="list"><div class="empty">برای شروع، عبارت جست‌وجو را وارد کن.</div></div><div class="notice"><b>محدودیت دادهٔ فعلی</b>بات در نسخهٔ فعلی فقط فهرست آرشیوها و تعداد آلبوم/آهنگ را همگام می‌کند؛ فهرست تک‌تک ترک‌ها و فایل صوتی هنوز در API موجود نیست.</div></section>
-<section id="artists" class="page"><div class="hello"><h1>آرتیست‌ها</h1><p>هنرمندان بر اساس آرشیوهای ثبت‌شده استخراج می‌شوند.</p></div><input id="artistSearch" class="field" type="search" enterkeyhint="search" autocomplete="off" placeholder="نام آرتیست را جست‌وجو کن…"><div class="letterbar" id="letterBar"></div><div id="artistResult" class="resultline"></div><div id="artistList" class="list"></div></section>
-<section id="artistDetail" class="page"><button class="back" data-back="artists">← بازگشت به آرتیست‌ها</button><div class="hello"><h1 id="artistTitle">آرتیست</h1><p id="artistSubtitle"></p></div><div class="stats" id="artistStats"></div><div class="section-head"><h2>آرشیوهای این آرتیست</h2></div><div id="artistArchives" class="list"></div></section>
-<section id="archives" class="page"><div class="hello"><h1>آرشیوها</h1><p>فهرست کانال‌های متصل به سیستم.</p></div><div class="toolbar"><input id="archiveSearch" class="field" type="search" enterkeyhint="search" autocomplete="off" placeholder="نام، یوزرنیم یا شناسه…"><select id="archiveSort" class="sortbox" aria-label="مرتب‌سازی"><option value="name">نام</option><option value="tracks">آهنگ بیشتر</option><option value="albums">آلبوم بیشتر</option></select></div><div class="toolbar"><select id="archiveFilter" class="sortbox" style="max-width:none;flex:1"><option value="all">همهٔ آرشیوها</option><option value="counted">دارای شمارنده</option><option value="uncounted">بدون شمارنده</option></select><button id="clearArchiveSearch" class="miniBtn">پاک‌کردن</button></div><div class="resultline" id="archiveResult"></div><div id="archiveList" class="list"></div></section>
-<section id="importer" class="page"><div class="hello"><h1>ورود آلبوم / تک‌آهنگ</h1><p>ابتدا نشست را بساز، سپس کاور، توضیحات و فایل‌های صوتی را در کانال Playnist Import منتشر کن.</p></div>
-<div class="loginbox"><label>نوع ورود</label><select id="importMode" class="field"><option value="album">آلبوم</option><option value="single">تک‌آهنگ</option></select><label>نام آرتیست</label><input id="importArtist" class="field" placeholder="نام آرتیست"><label>نام آلبوم / ترک</label><input id="importAlbum" class="field" placeholder="نام آلبوم یا تک‌آهنگ"><label>توضیحات آلبوم (Album Summary)</label><textarea id="importSummary" class="field" rows="4" placeholder="توضیحات دلخواه آلبوم…"></textarea><button class="primary" id="createImportBtn">ایجاد نشست ورود</button></div>
+:root{color-scheme:dark;--bg:#100d18;--panel:#1b1626;--panel2:#241c32;--purple:#9b69f5;--purple2:#c1a0ff;--muted:#a79bb8;--line:#342944;--white:#f8f4ff;--green:#6ddea8;--red:#ff7b9c;--player-h:78px}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--white);font:13px/1.65 Tahoma,Arial,sans-serif;min-height:100%}
+body{padding-bottom:calc(var(--player-h) + 64px + env(safe-area-inset-bottom,0px))}
+.wrap{max-width:560px;margin:0 auto;padding:14px 14px 8px}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.brand{display:flex;gap:10px;align-items:center}.logo{width:36px;height:36px;border-radius:12px;background:linear-gradient(135deg,#9b69f5,#5a2f9a);display:grid;place-items:center;font-size:16px}
+.brand b{display:block;font-size:13px}.brand small{color:var(--muted);font-size:10px}
+.avatar{width:34px;height:34px;border-radius:50%;background:var(--panel2);border:1px solid var(--line);display:grid;place-items:center;font-size:11px;color:var(--purple2)}
+.page{display:none}.page.active{display:block}
+.hello h1{font-size:18px;margin:4px 0 2px}.hello p{color:var(--muted);margin:0 0 12px;font-size:11px}
+.banner{background:linear-gradient(135deg,#2a1d45,#1a1428);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:14px}
+.banner strong{display:block;margin-bottom:4px}.banner p{margin:0;color:var(--muted);font-size:11px}
+.section-head{display:flex;justify-content:space-between;align-items:center;margin:14px 0 8px}
+.section-head h2{font-size:13px;margin:0}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px}
+.stat .ico{font-size:14px;margin-bottom:4px}.stat b{display:block;font-size:16px}.stat small{color:var(--muted);font-size:10px}
+.quick{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.quick button{background:var(--panel);border:1px solid var(--line);border-radius:14px;color:var(--white);padding:14px 10px;font:inherit;display:flex;flex-direction:column;gap:4px;align-items:center}
+.quick button i{font-style:normal;font-size:16px;color:var(--purple2)}
+.status{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
+.status b{display:block;margin-bottom:2px}.status span{color:var(--muted);font-size:11px}
+.loginbox{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px}
+.loginbox label{display:block;color:var(--muted);font-size:11px;margin:10px 0 0}
+.field{width:100%;min-height:48px;padding:13px 14px;border-radius:13px;background:#120f1b;border:1px solid var(--line);color:white;font:16px Tahoma,Arial,sans-serif;outline:none;margin:7px 0 5px;direction:auto;touch-action:manipulation}
+.field:focus{border-color:var(--purple);box-shadow:0 0 0 2px #9b69f522}
+.field::placeholder{color:#81758f;font-size:12px}
+textarea.field{min-height:90px;resize:vertical}
+.primary{width:100%;border:0;border-radius:13px;background:linear-gradient(120deg,#a879f7,#7044b5);color:white;padding:14px;font:inherit;font-weight:bold;margin-top:8px;min-height:46px}
+.primary:disabled{opacity:.55}
+.toolbar{display:flex;gap:8px;align-items:center;margin:8px 0 11px}
+.toolbar .field{margin:0;flex:1;min-width:0}
+.sortbox{background:var(--panel2);border:1px solid var(--line);border-radius:12px;color:var(--white);padding:13px 8px;font:12px Tahoma;max-width:125px;min-height:48px}
+.resultline{font-size:10px;color:var(--muted);margin:9px 2px 12px}
+.list{display:grid;gap:9px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:13px;cursor:pointer;transition:border-color .15s}
+.card:active{border-color:var(--purple)}
+.cardtop{display:flex;align-items:center;gap:11px}
+.cover{width:48px;height:48px;flex:none;border-radius:12px;background:linear-gradient(135deg,#7145a2,#29203a);display:grid;place-items:center;font-size:19px;overflow:hidden;object-fit:cover}
+.cover img{width:100%;height:100%;object-fit:cover;display:block}
+.meta{flex:1;min-width:0}
+.meta b{font-size:12px;display:block;overflow-wrap:anywhere}
+.meta small{display:block;color:var(--muted);font-size:10px;margin-top:5px;line-height:1.7}
+.pill{background:#302342;color:#d6c0f5;padding:6px 8px;border-radius:20px;font-size:9px;white-space:nowrap}
+.empty{padding:19px;text-align:center;color:var(--muted);font-size:11px;border:1px dashed var(--line);border-radius:14px;line-height:2}
+.detail{display:none;border-top:1px solid var(--line);margin-top:12px;padding-top:12px}
+.card.open .detail{display:block}
+.notice{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:12px;margin:10px 0;font-size:11px;color:var(--muted);line-height:1.8}
+.notice b{display:block;color:var(--purple2);margin-bottom:4px}
+.miniBtn{border:1px solid var(--line);background:var(--panel2);color:var(--white);border-radius:10px;padding:8px 11px;font:11px Tahoma;cursor:pointer;white-space:nowrap}
+.miniBtn:active{border-color:var(--purple)}
+.hidden{display:none!important}
+.subtle{color:var(--muted);font-size:11px;margin:8px 0 0;line-height:1.7}
+.nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#16121f;border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px));z-index:40;max-width:560px;margin:0 auto}
+.nav button{flex:1;background:0;border:0;color:var(--muted);font:10px Tahoma;padding:6px 2px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.nav button em{font-style:normal;font-size:14px}
+.nav button.active{color:var(--purple2)}
+body.has-player .nav{bottom:var(--player-h)}
+.album-hero{display:flex;gap:14px;align-items:flex-start;margin-bottom:14px}
+.album-hero .big-cover{width:110px;height:110px;border-radius:16px;background:linear-gradient(135deg,#7145a2,#29203a);overflow:hidden;flex:none;display:grid;place-items:center;font-size:36px}
+.album-hero .big-cover img{width:100%;height:100%;object-fit:cover}
+.album-hero .info{flex:1;min-width:0}
+.album-hero .info h1{font-size:16px;margin:0 0 4px;overflow-wrap:anywhere}
+.album-hero .info .artist-link{color:var(--purple2);font-size:12px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.album-hero .info small{display:block;color:var(--muted);font-size:11px;margin-top:6px}
+.track-row{display:flex;align-items:center;gap:10px;padding:10px 8px;border-radius:12px;border:1px solid transparent}
+.track-row:active,.track-row.playing{background:var(--panel2);border-color:var(--line)}
+.track-row .num{width:22px;text-align:center;color:var(--muted);font-size:11px;flex:none}
+.track-row.playing .num{color:var(--purple2)}
+.track-row .tmeta{flex:1;min-width:0}
+.track-row .tmeta b{display:block;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.track-row .tmeta small{color:var(--muted);font-size:10px}
+.track-row .tdur{color:var(--muted);font-size:10px;flex:none}
+.track-row .playico{width:28px;height:28px;border-radius:50%;background:var(--purple);color:#fff;display:grid;place-items:center;font-size:11px;flex:none;border:0}
+.playerbar{position:fixed;left:0;right:0;bottom:0;z-index:50;background:#1a1524;border-top:1px solid var(--line);padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px));max-width:560px;margin:0 auto;transform:translateY(110%);transition:transform .22s ease;box-shadow:0 -8px 24px #0006}
+.playerbar.visible{transform:translateY(0)}
+body.has-player .playerbar{bottom:52px}
+.playerbar .row{display:flex;align-items:center;gap:10px}
+.playerbar .pcov{width:42px;height:42px;border-radius:10px;background:linear-gradient(135deg,#7145a2,#29203a);overflow:hidden;flex:none;display:grid;place-items:center;font-size:16px}
+.playerbar .pcov img{width:100%;height:100%;object-fit:cover}
+.playerbar .pinfo{flex:1;min-width:0}
+.playerbar .pinfo b{display:block;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.playerbar .pinfo small{color:var(--muted);font-size:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
+.playerbar .pctrls{display:flex;gap:6px;align-items:center;flex:none}
+.playerbar .pctrls button{width:34px;height:34px;border-radius:50%;border:0;background:var(--panel2);color:var(--white);font-size:13px;display:grid;place-items:center}
+.playerbar .pctrls button.main{background:var(--purple);width:38px;height:38px;font-size:14px}
+.playerbar .seek{margin-top:6px;display:flex;align-items:center;gap:8px}
+.playerbar .seek input[type=range]{flex:1;accent-color:var(--purple);height:4px}
+.playerbar .seek span{font-size:9px;color:var(--muted);min-width:32px;font-variant-numeric:tabular-nums}
+.back-row{display:flex;gap:8px;align-items:center;margin-bottom:10px}
+.letterbar{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0}
+.letterbar button{border:1px solid var(--line);background:var(--panel2);color:var(--muted);border-radius:8px;padding:6px 8px;font:10px Tahoma;min-width:28px}
+.letterbar button.active{background:var(--purple);color:#fff;border-color:var(--purple)}
+</style>
+</head>
+<body>
+<main class="wrap">
+<header class="top"><div class="brand"><div class="logo">♫</div><div><b>PLAYNIST</b><small>Music archive & player</small></div></div><div class="avatar">PN</div></header>
+
+<section id="home" class="page active">
+<div class="hello"><h1>مرکز مدیریت موسیقی</h1><p>وضعیت آرشیوها، کاتالوگ و پخش آهنگ‌ها.</p></div>
+<div class="banner"><strong>Playnist — کتابخانهٔ آرشیو تو</strong><p>جست‌وجو، ورود آلبوم، صفحهٔ اختصاصی آلبوم و موزیک‌پلیر داخلی.</p></div>
+<div class="section-head"><h2>آمار کلی</h2><button class="miniBtn" id="refreshBtn">↻ تازه‌سازی</button></div>
+<div class="stats">
+<div class="stat"><div class="ico">♫</div><b id="statTracks">—</b><small>آهنگ‌های شمارش‌شده</small></div>
+<div class="stat"><div class="ico">▣</div><b id="statAlbums">—</b><small>آلبوم‌ها</small></div>
+<div class="stat"><div class="ico">♬</div><b id="statArtists">—</b><small>آرتیست‌ها</small></div>
+<div class="stat"><div class="ico">▤</div><b id="statArchives">—</b><small>آرشیوها</small></div>
+</div>
+<div class="section-head"><h2>دسترسی سریع</h2></div>
+<div class="quick">
+<button data-go="library"><i>⌕</i><span>جست‌وجو</span></button>
+<button data-go="artists"><i>♬</i><span>آرتیست‌ها</span></button>
+<button data-go="archives"><i>▤</i><span>آرشیوها</span></button>
+<button data-go="importer"><i>＋</i><span>ورود آلبوم</span></button>
+<button data-go="catalog"><i>♫</i><span>کاتالوگ</span></button>
+<button data-go="player"><i>▶</i><span>پلیر</span></button>
+</div>
+<div class="status" id="connectionStatus"><b>وضعیت اتصال</b><span>در حال بررسی نشست…</span></div>
+<div class="loginbox" id="loginBox">
+<label for="apiUrl">آدرس API</label>
+<input id="apiUrl" class="field" type="url" inputmode="url" autocomplete="url" placeholder="https://your-api.onrender.com" dir="ltr">
+<label for="loginCode">کد یک‌بارمصرف بات</label>
+<input id="loginCode" class="field" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="کد شش‌رقمی" dir="ltr">
+<button class="primary" id="connectBtn">اتصال امن</button>
+</div>
+</section>
+
+<section id="library" class="page">
+<div class="hello"><h1>جست‌وجوی آرشیو</h1><p>جست‌وجو در نام آرتیست‌ها، نام کاربری و شناسهٔ کانال‌های دریافت‌شده.</p></div>
+<input id="globalSearch" class="field" type="search" enterkeyhint="search" autocomplete="off" placeholder="نام آرتیست، یوزرنیم یا شناسه…">
+<div id="globalResult" class="resultline"></div>
+<div id="globalList" class="list"><div class="empty">برای شروع، عبارت جست‌وجو را وارد کن.</div></div>
+</section>
+
+<section id="artists" class="page">
+<div class="hello"><h1>آرتیست‌ها</h1><p>آرتیست‌های آرشیو بات و کاتالوگ واردشده.</p></div>
+<input id="artistSearch" class="field" type="search" placeholder="جست‌وجوی آرتیست…">
+<div class="letterbar" id="artistLetters"></div>
+<div class="resultline" id="artistResult"></div>
+<div id="artistList" class="list"></div>
+</section>
+
+<section id="artistDetail" class="page">
+<div class="back-row"><button class="miniBtn" data-back="artists">← بازگشت</button></div>
+<div class="hello"><h1 id="artistDetailTitle">آرتیست</h1><p id="artistDetailSub">آلبوم‌های کاتالوگ</p></div>
+<div id="artistAlbumList" class="list"></div>
+</section>
+
+<section id="archives" class="page">
+<div class="hello"><h1>آرشیوها</h1><p>فهرست کانال‌های آرشیو همگام‌شده از بات.</p></div>
+<div class="toolbar">
+<input id="archiveSearch" class="field" type="search" placeholder="جست‌وجو…">
+<select id="archiveFilter" class="sortbox"><option value="all">همه</option><option value="counted">شمارش‌شده</option><option value="uncounted">بدون شمارش</option></select>
+<select id="archiveSort" class="sortbox"><option value="name">نام</option><option value="tracks">آهنگ</option><option value="albums">آلبوم</option></select>
+<button id="clearArchiveSearch" class="miniBtn">پاک‌کردن</button>
+</div>
+<div class="resultline" id="archiveResult"></div>
+<div id="archiveList" class="list"></div>
+</section>
+
+<section id="importer" class="page">
+<div class="hello"><h1>ورود آلبوم / تک‌آهنگ</h1><p>ابتدا نشست را بساز، سپس کاور، توضیحات و فایل‌های صوتی را در کانال Playnist Import منتشر کن.</p></div>
+<div class="loginbox">
+<label>نوع ورود</label>
+<select id="importMode" class="field"><option value="album">آلبوم</option><option value="single">تک‌آهنگ</option></select>
+<label>نام آرتیست</label>
+<input id="importArtist" class="field" placeholder="نام آرتیست">
+<label>نام آلبوم / ترک</label>
+<input id="importAlbum" class="field" placeholder="نام آلبوم یا تک‌آهنگ">
+<label>توضیحات آلبوم (Album Summary)</label>
+<textarea id="importSummary" class="field" rows="4" placeholder="توضیحات دلخواه آلبوم…"></textarea>
+<button class="primary" id="createImportBtn">ایجاد نشست ورود</button>
+</div>
 <div class="notice"><b>ترتیب ارسال در کانال Playnist Import</b>۱. تصویر کاور را به‌صورت عکس منتشر کن. ۲. در صورت نیاز توضیحات را به‌صورت یک پیام متنی منتشر کن. ۳. فایل‌های صوتی را به ترتیب ترک‌لیست منتشر کن. ۴. پس از بررسی، «تکمیل ورود» را بزن.</div>
-<div id="importSessionBox" class="status"><b>وضعیت نشست</b><span>نشست فعالی وجود ندارد.</span></div><div class="toolbar"><button class="primary hidden" id="completeImportBtn">تکمیل ورود</button><button class="miniBtn hidden" id="cancelImportBtn">لغو نشست</button></div><div class="section-head"><h2>کاتالوگ ثبت‌شده</h2><div class="toolbar"><button class="miniBtn" id="cleanupEmptyBtn">حذف آلبوم‌های خالی</button><button class="miniBtn" id="refreshCatalogBtn">تازه‌سازی</button></div></div><div id="catalogList" class="list"><div class="empty">هنوز آلبومی ثبت نشده است.</div></div></section>
-<section id="player" class="page"><div class="hello"><h1>پخش‌کننده</h1><p>پخش مستقیم هنوز به منبع فایل صوتی در API نیاز دارد.</p></div><div class="notice"><b>پلیر هنوز قابل فعال‌سازی نیست</b>دادهٔ فعلی شامل شناسه و آمار کانال‌هاست، نه فایل صوتی یا file_id ترک‌ها. برای پخش واقعی باید بات اطلاعات ترک‌ها و روش امن دریافت فایل را به API اضافه کند. دکمهٔ پخش نمایشی نمی‌گذارم.</div></section>
-</main><nav class="nav"><button class="active" data-go="home"><em>⌂</em>خانه</button><button data-go="library"><em>⌕</em>جست‌وجو</button><button data-go="artists"><em>♬</em>آرتیست‌ها</button><button data-go="archives"><em>▤</em>آرشیوها</button><button data-go="importer"><em>＋</em>ورود</button><button data-go="player"><em>▶</em>پلیر</button></nav>
+<div id="importSessionBox" class="status"><b>وضعیت نشست</b><span>نشست فعالی وجود ندارد.</span></div>
+<div class="toolbar">
+<button class="primary hidden" id="completeImportBtn">تکمیل ورود</button>
+<button class="miniBtn hidden" id="cancelImportBtn">لغو نشست</button>
+</div>
+<div class="section-head"><h2>کاتالوگ ثبت‌شده</h2>
+<div class="toolbar">
+<button class="miniBtn" id="cleanupEmptyBtn">حذف آلبوم‌های خالی</button>
+<button class="miniBtn" id="refreshCatalogBtn">تازه‌سازی</button>
+</div>
+</div>
+<div id="catalogList" class="list"><div class="empty">هنوز آلبومی ثبت نشده است.</div></div>
+</section>
+
+<section id="catalog" class="page">
+<div class="hello"><h1>کاتالوگ</h1><p>آلبوم‌های واردشده با کاور و فهرست ترک.</p></div>
+<div class="toolbar">
+<input id="catalogSearch" class="field" type="search" placeholder="جست‌وجو در آرتیست یا آلبوم…">
+<button class="miniBtn" id="refreshCatalogPageBtn">تازه‌سازی</button>
+</div>
+<div class="resultline" id="catalogResult"></div>
+<div id="catalogPageList" class="list"></div>
+</section>
+
+<section id="album" class="page">
+<div class="back-row"><button class="miniBtn" id="albumBackBtn">← بازگشت</button></div>
+<div class="album-hero">
+<div class="big-cover" id="albumCover">♫</div>
+<div class="info">
+<h1 id="albumTitle">—</h1>
+<span class="artist-link" id="albumArtist">—</span>
+<small id="albumMeta">—</small>
+</div>
+</div>
+<p class="subtle" id="albumSummary"></p>
+<div class="section-head"><h2>ترک‌ها</h2><button class="miniBtn" id="playAllBtn">▶ پخش همه</button></div>
+<div id="trackList" class="list"></div>
+</section>
+
+<section id="player" class="page">
+<div class="hello"><h1>پخش‌کننده</h1><p>وضعیت صف و ترک در حال پخش.</p></div>
+<div id="playerPageInfo" class="status"><b>آماده</b><span>آلبومی انتخاب نشده است. از کاتالوگ یک آلبوم باز کن.</span></div>
+<div id="playerQueue" class="list"></div>
+</section>
+</main>
+
+<nav class="nav">
+<button class="active" data-go="home"><em>⌂</em>خانه</button>
+<button data-go="catalog"><em>♫</em>کاتالوگ</button>
+<button data-go="artists"><em>♬</em>آرتیست</button>
+<button data-go="archives"><em>▤</em>آرشیو</button>
+<button data-go="importer"><em>＋</em>ورود</button>
+<button data-go="player"><em>▶</em>پلیر</button>
+</nav>
+
+<div class="playerbar" id="playerBar">
+<div class="row">
+<div class="pcov" id="pbCover">♫</div>
+<div class="pinfo"><b id="pbTitle">—</b><small id="pbArtist">—</small></div>
+<div class="pctrls">
+<button type="button" id="pbPrev" title="قبلی">⏮</button>
+<button type="button" class="main" id="pbPlay" title="پخش/توقف">▶</button>
+<button type="button" id="pbNext" title="بعدی">⏭</button>
+</div>
+</div>
+<div class="seek">
+<span id="pbCur">0:00</span>
+<input type="range" id="pbSeek" min="0" max="1000" value="0" step="1">
+<span id="pbDur">0:00</span>
+</div>
+</div>
+
 <script>
 'use strict';
 const tg=window.Telegram?.WebApp;if(tg){tg.ready();tg.expand();try{tg.setHeaderColor('#100d18');tg.setBackgroundColor('#100d18')}catch(e){}}
-const $=id=>document.getElementById(id);let API=localStorage.getItem('playnist_api_url')||'https://playnist-api.onrender.com';let TOKEN=localStorage.getItem('playnist_access_token')||'';let ARCHIVES=[];let ARTISTS=[];let ARTIST_LETTER='';$('apiUrl').value=API;
-const norm=v=>String(v??'').normalize('NFKC').toLocaleLowerCase('fa').replace(/[ي]/g,'ی').replace(/[ك]/g,'ک').trim();const fmt=v=>Number(v||0).toLocaleString('fa-IR');
-function setStatus(title,msg,kind='info'){const box=$('connectionStatus');box.replaceChildren();const b=document.createElement('b');b.textContent=title;b.style.color=kind==='ok'?'var(--green)':kind==='error'?'var(--red)':'var(--purple2)';const s=document.createElement('span');s.textContent=msg;box.append(b,s)}
-function go(id){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.go===id));window.scrollTo({top:0,behavior:'smooth'});if(tg)tg.HapticFeedback?.selectionChanged?.()}
-document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.go)));document.querySelectorAll('[data-back]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.back)));
-async function api(path,opts={}){const r=await fetch(API.replace(/\/$/,'')+path,{...opts,headers:{'Content-Type':'application/json',...(TOKEN?{Authorization:'Bearer '+TOKEN}:{}),...(opts.headers||{})}});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.detail||('HTTP '+r.status));return d}
-async function connect(){API=$('apiUrl').value.trim().replace(/\/$/,'');const code=$('loginCode').value.trim();if(!/^https:\/\//i.test(API)){setStatus('آدرس نامعتبر','آدرس API باید با https:// شروع شود.','error');return}if(!/^\d{6}$/.test(code)){setStatus('کد نامعتبر','کد باید دقیقاً شش رقم باشد.','error');$('loginCode').focus();return}const btn=$('connectBtn');btn.disabled=true;btn.textContent='در حال اتصال…';try{const r=await fetch(API+'/api/v1/auth/exchange',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code})});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.detail||'ورود ناموفق بود');TOKEN=d.access_token;localStorage.setItem('playnist_api_url',API);localStorage.setItem('playnist_access_token',TOKEN);$('loginCode').value='';await loadLiveData();$('loginBox').classList.add('hidden')}catch(e){setStatus('اتصال ناموفق',e.message,'error')}finally{btn.disabled=false;btn.textContent='اتصال امن'}}
-async function loadLiveData(){if(!TOKEN){$('loginBox').classList.remove('hidden');setStatus('اتصال برقرار نیست','برای اتصال، از بات دستور /appcode بگیر.');return}try{setStatus('در حال دریافت اطلاعات','در حال ارتباط با API…');const [dash,arch]=await Promise.all([api('/api/v1/dashboard'),api('/api/v1/archives')]);ARCHIVES=Array.isArray(arch.items)?arch.items:[];buildArtists();$('statTracks').textContent=fmt(dash.archive_tracks);$('statAlbums').textContent=fmt(dash.albums);$('statArtists').textContent=fmt(dash.artists);$('statArchives').textContent=fmt(dash.archives);renderArchives();renderArtists();renderGlobal();setStatus('متصل به بات','آخرین همگام‌سازی: '+(arch.synced_at||'نامشخص'),'ok');$('loginBox').classList.add('hidden')}catch(e){if(/401|نشست نامعتبر|منقضی/.test(e.message)){TOKEN='';localStorage.removeItem('playnist_access_token');$('loginBox').classList.remove('hidden')}setStatus('خطا در دریافت اطلاعات',e.message,'error')}}
-function buildArtists(){const m=new Map();ARCHIVES.forEach(x=>{const name=String(x.artist||'').trim();if(!name)return;const k=norm(name);if(!m.has(k))m.set(k,{name,archives:[],tracks:0,albums:0});const a=m.get(k);a.archives.push(x);a.tracks+=Number(x.tracks||0);a.albums+=Number(x.albums||0)});ARTISTS=[...m.values()].sort((a,b)=>a.name.localeCompare(b.name,'en',{sensitivity:'base'}))}
-function makeCard(x,withDetail=true){const card=document.createElement('article');card.className='card';card.tabIndex=0;card.setAttribute('role','button');const top=document.createElement('div');top.className='cardtop';const cover=document.createElement('div');cover.className='cover';cover.textContent='♫';const meta=document.createElement('div');meta.className='meta';const name=document.createElement('b');name.textContent=x.artist||'بدون نام';const small=document.createElement('small');small.textContent=(x.username?'@'+x.username:'کانال بدون یوزرنیم')+' · '+fmt(x.albums)+' آلبوم';meta.append(name,small);const pill=document.createElement('span');pill.className='pill';pill.textContent=fmt(x.tracks)+' آهنگ';top.append(cover,meta,pill);card.append(top);if(withDetail){const d=document.createElement('div');d.className='detail';const grid=document.createElement('div');grid.className='grid';[[fmt(x.albums),'آلبوم'],[fmt(x.tracks),'آهنگ'],[String(x.chat_id??'—'),'شناسه کانال'],[x.counter_registered?'شمارنده فعال':'شمارنده ثبت نشده','وضعیت شمارش']].forEach(([v,l])=>{const c=document.createElement('div');c.className='cell';const b=document.createElement('b');b.textContent=v;c.append(b,document.createTextNode(l));grid.append(c)});d.append(grid);const actions=document.createElement('div');actions.className='detailActions';if(x.username){const open=document.createElement('button');open.className='miniBtn';open.textContent='بازکردن کانال تلگرام';open.addEventListener('click',e=>{e.stopPropagation();const url='https://t.me/'+encodeURIComponent(x.username);if(tg)tg.openTelegramLink(url);else window.open(url,'_blank','noopener')});actions.append(open)}const copy=document.createElement('button');copy.className='miniBtn';copy.textContent='کپی شناسه کانال';copy.addEventListener('click',async e=>{e.stopPropagation();try{await navigator.clipboard.writeText(String(x.chat_id));copy.textContent='کپی شد ✓'}catch{copy.textContent='کپی در این مرورگر در دسترس نیست'}});actions.append(copy);d.append(actions);card.append(d);card.addEventListener('click',e=>{if(e.target.closest('button'))return;card.classList.toggle('open')});card.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();card.classList.toggle('open')}})}return card}
-function renderArchives(){const box=$('archiveList');if(!box)return;box.replaceChildren();const q=norm($('archiveSearch').value);const filter=$('archiveFilter').value;let a=ARCHIVES.filter(x=>(!q||[x.artist,x.username,x.chat_id].some(v=>norm(v).includes(q)))&&(filter==='all'||(filter==='counted'?x.counter_registered:!x.counter_registered)));const sort=$('archiveSort').value;a.sort((x,y)=>sort==='tracks'?Number(y.tracks||0)-Number(x.tracks||0):sort==='albums'?Number(y.albums||0)-Number(x.albums||0):String(x.artist||'').localeCompare(String(y.artist||''),'fa'));$('archiveResult').textContent=`نمایش ${fmt(a.length)} از ${fmt(ARCHIVES.length)} آرشیو`;if(!a.length){box.append(empty('آرشیوی با این مشخصات پیدا نشد.'));return}a.forEach(x=>box.append(makeCard(x)))}
-function renderArtists(){const box=$('artistList');if(!box)return;box.replaceChildren();const q=norm($('artistSearch').value);const a=ARTISTS.filter(x=>{const name=String(x.name||'').trim();const first=name.charAt(0).toUpperCase();const letterOk=!ARTIST_LETTER||(ARTIST_LETTER==='#'?!/^[A-Z]/.test(first):first===ARTIST_LETTER);return letterOk&&(!q||norm(name).includes(q))});$('artistResult').textContent=`${fmt(a.length)} آرتیست از ${fmt(ARTISTS.length)}`;if(!a.length){box.append(empty('آرتیستی با این نام پیدا نشد.'));return}a.forEach(x=>{const c=document.createElement('article');c.className='card';c.tabIndex=0;c.setAttribute('role','button');const top=document.createElement('div');top.className='cardtop';const cover=document.createElement('div');cover.className='cover';cover.textContent='♬';const meta=document.createElement('div');meta.className='meta';const b=document.createElement('b');b.textContent=x.name;const s=document.createElement('small');s.textContent=`${fmt(x.archives.length)} آرشیو · ${fmt(x.albums)} آلبوم · ${fmt(x.tracks)} آهنگ`;meta.append(b,s);const p=document.createElement('span');p.className='pill';p.textContent='جزئیات ←';top.append(cover,meta,p);c.append(top);c.addEventListener('click',()=>showArtist(x));c.addEventListener('keydown',e=>{if(e.key==='Enter'){showArtist(x)}});box.append(c)})}
-function showArtist(a){$('artistTitle').textContent=a.name;$('artistSubtitle').textContent='اطلاعات تجمیع‌شده از آرشیوهای ثبت‌شده';$('artistStats').replaceChildren();[['آرشیو',a.archives.length],['آلبوم',a.albums],['آهنگ',a.tracks],['کانال',a.archives.length]].forEach(([l,v])=>{const c=document.createElement('div');c.className='stat';const b=document.createElement('b');b.textContent=fmt(v);const s=document.createElement('small');s.textContent=l;c.append(b,s);$('artistStats').append(c)});$('artistArchives').replaceChildren();a.archives.forEach(x=>$('artistArchives').append(makeCard(x)));go('artistDetail')}
-function renderGlobal(){const box=$('globalList');if(!box)return;const q=norm($('globalSearch').value);box.replaceChildren();if(!q){$('globalResult').textContent='';box.append(empty('عبارت موردنظر را تایپ کن.'));return}const found=ARCHIVES.filter(x=>[x.artist,x.username,x.chat_id].some(v=>norm(v).includes(q)));$('globalResult').textContent=`${fmt(found.length)} نتیجه`;if(!found.length)box.append(empty('نتیجه‌ای پیدا نشد.'));else found.forEach(x=>box.append(makeCard(x)))}
-function empty(t){const d=document.createElement('div');d.className='empty';d.textContent=t;return d}
-function buildLetters(){const bar=$('letterBar');bar.replaceChildren();const letters=['#',...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'];letters.forEach(l=>{const b=document.createElement('button');b.textContent=l;if(l===ARTIST_LETTER)b.classList.add('active');b.addEventListener('click',()=>{ARTIST_LETTER=ARTIST_LETTER===l?'':l;$('artistSearch').value='';buildLetters();renderArtists()});bar.append(b)})}
-$('connectBtn').addEventListener('click',connect);$('loginCode').addEventListener('keydown',e=>{if(e.key==='Enter')connect()});$('apiUrl').addEventListener('keydown',e=>{if(e.key==='Enter')$('loginCode').focus()});$('refreshBtn').addEventListener('click',loadLiveData);$('artistSearch').addEventListener('input',()=>{ARTIST_LETTER='';buildLetters();renderArtists()});$('archiveSearch').addEventListener('input',renderArchives);$('archiveSort').addEventListener('change',renderArchives);$('archiveFilter').addEventListener('change',renderArchives);$('clearArchiveSearch').addEventListener('click',()=>{$('archiveSearch').value='';$('archiveFilter').value='all';$('archiveSort').value='name';renderArchives();$('archiveSearch').focus()});$('globalSearch').addEventListener('input',renderGlobal);$('globalSearch').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();renderGlobal();$('globalSearch').blur()}});buildLetters();if(TOKEN&&API){loadLiveData()}else{setStatus('اتصال برقرار نیست','برای اتصال، از بات دستور /appcode بگیر.');$('loginBox').classList.remove('hidden');}
+const $=id=>document.getElementById(id);
+let API=localStorage.getItem('playnist_api_url')||'https://playnist-api.onrender.com';
+let TOKEN=localStorage.getItem('playnist_access_token')||'';
+let ARCHIVES=[];let ARTISTS=[];let ARTIST_LETTER='';
+let CATALOG=[];let CURRENT_ALBUM=null;let QUEUE=[];let Q_INDEX=-1;
+let LAST_PAGE='home';
+const audio=new Audio();audio.preload='metadata';
+$('apiUrl').value=API;
+
+const norm=v=>String(v??'').normalize('NFKC').toLocaleLowerCase('fa').replace(/[ي]/g,'ی').replace(/[ك]/g,'ک').trim();
+const fmt=v=>Number(v||0).toLocaleString('fa-IR');
+function fmtTime(sec){sec=Math.max(0,Math.floor(Number(sec)||0));const m=Math.floor(sec/60),s=sec%60;return m+':'+String(s).padStart(2,'0')}
+
+function setStatus(title,msg,kind='info'){
+  const box=$('connectionStatus');box.replaceChildren();
+  const b=document.createElement('b');b.textContent=title;
+  b.style.color=kind==='ok'?'var(--green)':kind==='error'?'var(--red)':'var(--purple2)';
+  const s=document.createElement('span');s.textContent=msg;box.append(b,s);
+}
+
+function go(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));
+  document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.go===id));
+  window.scrollTo({top:0,behavior:'smooth'});
+  if(tg)tg.HapticFeedback?.selectionChanged?.();
+  if(id!=='album'&&id!=='artistDetail') LAST_PAGE=id;
+}
+
+document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.go)));
+document.querySelectorAll('[data-back]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.back)));
+
+async function api(path,opts={}){
+  const r=await fetch(API.replace(/\/$/,'')+path,{
+    ...opts,
+    headers:{
+      'Content-Type':'application/json',
+      ...(TOKEN?{Authorization:'Bearer '+TOKEN}:{}),
+      ...(opts.headers||{})
+    }
+  });
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(typeof d.detail==='string'?d.detail:('HTTP '+r.status));
+  return d;
+}
+
+function mediaUrl(path){return API.replace(/\/$/,'')+path}
+
+async function authFetchBlob(path){
+  const r=await fetch(mediaUrl(path),{headers:{Authorization:'Bearer '+TOKEN}});
+  if(!r.ok)throw new Error('media '+r.status);
+  return URL.createObjectURL(await r.blob());
+}
+
+const coverCache=new Map();
+async function setCoverEl(el,sessionId){
+  if(!sessionId||!TOKEN){el.textContent='♫';const old=el.querySelector('img');if(old)old.remove();return}
+  try{
+    let url=coverCache.get(sessionId);
+    if(!url){url=await authFetchBlob('/api/v1/media/cover/'+sessionId);coverCache.set(sessionId,url)}
+    el.textContent='';
+    let img=el.querySelector('img');
+    if(!img){img=document.createElement('img');img.alt='cover';el.append(img)}
+    img.src=url;
+  }catch{el.textContent='♫';const old=el.querySelector('img');if(old)old.remove()}
+}
+
+async function connect(){
+  API=$('apiUrl').value.trim().replace(/\/$/,'');
+  const code=$('loginCode').value.trim();
+  if(!/^https:\/\//i.test(API)){setStatus('آدرس نامعتبر','آدرس API باید با https:// شروع شود.','error');return}
+  if(!/^\d{6}$/.test(code)){setStatus('کد نامعتبر','کد باید دقیقاً شش رقم باشد.','error');$('loginCode').focus();return}
+  const btn=$('connectBtn');btn.disabled=true;btn.textContent='در حال اتصال…';
+  try{
+    const r=await fetch(API+'/api/v1/auth/exchange',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code})});
+    const d=await r.json().catch(()=>({}));
+    if(!r.ok)throw new Error(d.detail||'ورود ناموفق بود');
+    TOKEN=d.access_token;
+    localStorage.setItem('playnist_api_url',API);
+    localStorage.setItem('playnist_access_token',TOKEN);
+    setStatus('متصل شد','نشست امن فعال است.','ok');
+    $('loginBox').classList.add('hidden');
+    await refreshAll();
+  }catch(e){setStatus('ورود ناموفق',e.message,'error')}
+  finally{btn.disabled=false;btn.textContent='اتصال امن'}
+}
+$('connectBtn').addEventListener('click',connect);
+
+async function refreshDashboard(){
+  if(!TOKEN)return;
+  try{
+    const d=await api('/api/v1/dashboard');
+    $('statTracks').textContent=fmt(d.archive_tracks);
+    $('statAlbums').textContent=fmt(d.albums);
+    $('statArtists').textContent=fmt(d.artists);
+    $('statArchives').textContent=fmt(d.archives);
+    setStatus('همگام',d.bot_status==='online'?'بات آنلاین است.':'وضعیت بات نامشخص.','ok');
+  }catch(e){
+    const m=String(e.message);
+    if(m.includes('401')||m.includes('منقضی')||m.includes('وارد')){
+      TOKEN='';localStorage.removeItem('playnist_access_token');
+      $('loginBox').classList.remove('hidden');
+      setStatus('نشست منقضی','دوباره با کد بات وارد شو.','error');
+    }else setStatus('خطا',e.message,'error');
+  }
+}
+
+async function refreshArchives(){
+  if(!TOKEN)return;
+  try{
+    const d=await api('/api/v1/archives');
+    ARCHIVES=d.items||[];
+    ARTISTS=[...new Map(ARCHIVES.filter(x=>x.artist).map(x=>[norm(x.artist),{name:x.artist,albums:x.albums||0,tracks:x.tracks||0}])).values()];
+    renderArchives();renderArtists();renderGlobal();
+  }catch(e){}
+}
+
+function empty(msg){const d=document.createElement('div');d.className='empty';d.textContent=msg;return d}
+
+function makeCard(x){
+  const card=document.createElement('article');card.className='card';card.tabIndex=0;
+  const top=document.createElement('div');top.className='cardtop';
+  const cover=document.createElement('div');cover.className='cover';cover.textContent='▤';
+  const meta=document.createElement('div');meta.className='meta';
+  const b=document.createElement('b');b.textContent=x.artist||'بدون نام';
+  const s=document.createElement('small');s.textContent='@'+(x.username||'—')+' · '+fmt(x.albums)+' آلبوم · '+fmt(x.tracks)+' آهنگ';
+  meta.append(b,s);top.append(cover,meta);
+  if(x.counter_registered){const p=document.createElement('span');p.className='pill';p.textContent='شمارش';top.append(p)}
+  card.append(top);
+  const d=document.createElement('div');d.className='detail';
+  const subtle=document.createElement('div');subtle.className='subtle';subtle.textContent='chat_id: '+x.chat_id;d.append(subtle);
+  const actions=document.createElement('div');actions.className='toolbar';actions.style.marginTop='8px';
+  if(x.username){
+    const open=document.createElement('button');open.className='miniBtn';open.textContent='باز کردن کانال';
+    open.addEventListener('click',e=>{e.stopPropagation();const url='https://t.me/'+encodeURIComponent(x.username);if(tg)tg.openTelegramLink(url);else window.open(url,'_blank','noopener')});
+    actions.append(open);
+  }
+  const copy=document.createElement('button');copy.className='miniBtn';copy.textContent='کپی شناسه کانال';
+  copy.addEventListener('click',async e=>{e.stopPropagation();try{await navigator.clipboard.writeText(String(x.chat_id));copy.textContent='کپی شد ✓'}catch{copy.textContent='کپی در این مرورگر در دسترس نیست'}});
+  actions.append(copy);d.append(actions);card.append(d);
+  card.addEventListener('click',e=>{if(e.target.closest('button'))return;card.classList.toggle('open')});
+  return card;
+}
+
+function renderArchives(){
+  const box=$('archiveList');if(!box)return;box.replaceChildren();
+  const q=norm($('archiveSearch').value);const filter=$('archiveFilter').value;
+  let a=ARCHIVES.filter(x=>(!q||[x.artist,x.username,x.chat_id].some(v=>norm(v).includes(q)))&&(filter==='all'||(filter==='counted'?x.counter_registered:!x.counter_registered)));
+  const sort=$('archiveSort').value;
+  a.sort((x,y)=>sort==='tracks'?Number(y.tracks||0)-Number(x.tracks||0):sort==='albums'?Number(y.albums||0)-Number(x.albums||0):String(x.artist||'').localeCompare(String(y.artist||''),'fa'));
+  $('archiveResult').textContent='نمایش '+fmt(a.length)+' از '+fmt(ARCHIVES.length)+' آرشیو';
+  if(!a.length){box.append(empty('آرشیوی با این مشخصات پیدا نشد.'));return}
+  a.forEach(x=>box.append(makeCard(x)));
+}
+
+function renderArtists(){
+  const box=$('artistList');if(!box)return;box.replaceChildren();
+  const q=norm($('artistSearch').value);
+  const a=ARTISTS.filter(x=>{
+    const name=String(x.name||'').trim();const first=name.charAt(0).toUpperCase();
+    const letterOk=!ARTIST_LETTER||(ARTIST_LETTER==='#'?!/^[A-Z]/.test(first):first===ARTIST_LETTER);
+    return letterOk&&(!q||norm(name).includes(q));
+  });
+  $('artistResult').textContent=fmt(a.length)+' آرتیست از '+fmt(ARTISTS.length);
+  if(!a.length){box.append(empty('آرتیستی با این نام پیدا نشد.'));return}
+  a.forEach(x=>{
+    const c=document.createElement('article');c.className='card';c.tabIndex=0;
+    const top=document.createElement('div');top.className='cardtop';
+    const cover=document.createElement('div');cover.className='cover';cover.textContent='♬';
+    const meta=document.createElement('div');meta.className='meta';
+    const b=document.createElement('b');b.textContent=x.name;
+    const s=document.createElement('small');s.textContent=fmt(x.albums)+' آلبوم · '+fmt(x.tracks)+' آهنگ';
+    meta.append(b,s);top.append(cover,meta);c.append(top);
+    c.addEventListener('click',()=>openArtist(x.name));
+    box.append(c);
+  });
+}
+
+function renderGlobal(){
+  const box=$('globalList');const q=norm($('globalSearch').value);
+  if(!q){box.replaceChildren(empty('برای شروع، عبارت جست‌وجو را وارد کن.'));$('globalResult').textContent='';return}
+  const a=ARCHIVES.filter(x=>[x.artist,x.username,x.chat_id].some(v=>norm(v).includes(q)));
+  $('globalResult').textContent=fmt(a.length)+' نتیجه';
+  box.replaceChildren();
+  if(!a.length){box.append(empty('نتیجه‌ای پیدا نشد.'));return}
+  a.forEach(x=>box.append(makeCard(x)));
+}
 
 async function refreshCatalog(){
- const box=$('catalogList');if(!box||!TOKEN)return;
- try{
-  const d=await api('/api/v1/catalog');box.replaceChildren();
-  if(!d.items.length){box.append(empty('هنوز آلبومی ثبت نشده است.'));return}
-  d.items.forEach(x=>{
-   const c=document.createElement('article');c.className='card';
-   const head=document.createElement('div');head.className='cardtop';
-   const b=document.createElement('b');b.textContent=x.artist+' — '+x.album;
-   const del=document.createElement('button');del.className='miniBtn';del.textContent='حذف';
-   del.addEventListener('click',()=>deleteCatalogItem(x.id,x.artist+' — '+x.album));
-   head.append(b,del);c.append(head);
-   const sm=document.createElement('small');sm.textContent=`${x.track_count} ترک · ${x.mode==='single'?'تک‌آهنگ':'آلبوم'}`;sm.style.display='block';sm.style.color='var(--muted)';sm.style.marginTop='7px';c.append(sm);
-   if(x.summary){const p=document.createElement('p');p.textContent=x.summary;p.className='subtle';c.append(p)}
-   box.append(c);
-  });
- }catch(e){box.replaceChildren(empty('خطا در دریافت کاتالوگ: '+e.message))}
+  const box=$('catalogList');const pageBox=$('catalogPageList');
+  if(!TOKEN)return;
+  try{
+    const d=await api('/api/v1/catalog');
+    CATALOG=d.items||[];
+    renderCatalogInto(box,CATALOG,true);
+    renderCatalogInto(pageBox,CATALOG,false);
+    if($('catalogResult'))$('catalogResult').textContent=fmt(CATALOG.length)+' آلبوم';
+  }catch(e){
+    if(box)box.replaceChildren(empty('خطا در دریافت کاتالوگ: '+e.message));
+    if(pageBox)pageBox.replaceChildren(empty('خطا: '+e.message));
+  }
 }
+
+function renderCatalogInto(box,items,withDelete){
+  if(!box)return;box.replaceChildren();
+  const q=norm(($('catalogSearch')||{}).value||'');
+  const list=q?items.filter(x=>norm(x.artist).includes(q)||norm(x.album).includes(q)):items;
+  if(!list.length){box.append(empty('هنوز آلبومی ثبت نشده است.'));return}
+  list.forEach(x=>{
+    const c=document.createElement('article');c.className='card';
+    const head=document.createElement('div');head.className='cardtop';
+    const cover=document.createElement('div');cover.className='cover';cover.textContent='♫';
+    if(x.has_cover)setCoverEl(cover,x.id);
+    const meta=document.createElement('div');meta.className='meta';
+    const b=document.createElement('b');b.textContent=x.artist+' — '+x.album;
+    const sm=document.createElement('small');sm.textContent=x.track_count+' ترک · '+(x.mode==='single'?'تک‌آهنگ':'آلبوم');
+    meta.append(b,sm);head.append(cover,meta);
+    if(withDelete){
+      const del=document.createElement('button');del.className='miniBtn';del.textContent='حذف';
+      del.addEventListener('click',e=>{e.stopPropagation();deleteCatalogItem(x.id,x.artist+' — '+x.album)});
+      head.append(del);
+    }
+    c.append(head);
+    if(x.summary){const p=document.createElement('p');p.textContent=x.summary;p.className='subtle';c.append(p)}
+    c.addEventListener('click',e=>{if(e.target.closest('button'))return;openAlbum(x.id)});
+    box.append(c);
+  });
+}
+
 async function deleteCatalogItem(id,label){
- if(!confirm('آلبوم «'+label+'» حذف شود؟ این کار قابل بازگشت نیست.'))return;
- try{await api('/api/v1/import/sessions/'+id,{method:'DELETE'});setStatus('حذف شد',label+' از کاتالوگ حذف شد.','ok');await refreshCatalog()}
- catch(e){setStatus('حذف ناموفق',e.message,'error')}
+  if(!confirm('آلبوم «'+label+'» حذف شود؟ این کار قابل بازگشت نیست.'))return;
+  try{await api('/api/v1/import/sessions/'+id,{method:'DELETE'});setStatus('حذف شد',label+' از کاتالوگ حذف شد.','ok');await refreshCatalog()}
+  catch(e){setStatus('حذف ناموفق',e.message,'error')}
 }
 async function cleanupEmptyCatalog(){
- if(!confirm('تمام آلبوم‌های تکمیل‌شده‌ای که هیچ فایل صوتی ندارند حذف شوند؟'))return;
- try{const d=await api('/api/v1/catalog/empty',{method:'DELETE'});setStatus('پاک‌سازی انجام شد',`${d.deleted} آلبوم خالی حذف شد.`,'ok');await refreshCatalog()}
- catch(e){setStatus('پاک‌سازی ناموفق',e.message,'error')}
+  if(!confirm('تمام آلبوم‌های تکمیل‌شده‌ای که هیچ فایل صوتی ندارند حذف شوند؟'))return;
+  try{const d=await api('/api/v1/catalog/empty',{method:'DELETE'});setStatus('پاک‌سازی انجام شد',d.deleted+' آلبوم خالی حذف شد.','ok');await refreshCatalog()}
+  catch(e){setStatus('پاک‌سازی ناموفق',e.message,'error')}
 }
+
+async function openAlbum(sessionId){
+  try{
+    const d=await api('/api/v1/catalog/'+sessionId);
+    CURRENT_ALBUM=d;
+    LAST_PAGE=document.querySelector('.page.active')?.id||'catalog';
+    $('albumTitle').textContent=d.album.album;
+    $('albumArtist').textContent=d.album.artist;
+    $('albumArtist').onclick=()=>openArtist(d.album.artist);
+    $('albumMeta').textContent=d.track_count+' ترک · '+(d.album.mode==='single'?'تک‌آهنگ':'آلبوم');
+    $('albumSummary').textContent=d.album.summary||'';
+    const cov=$('albumCover');cov.textContent='♫';const old=cov.querySelector('img');if(old)old.remove();
+    if(d.has_cover)setCoverEl(cov,sessionId);
+    const box=$('trackList');box.replaceChildren();
+    d.tracks.forEach((t,i)=>{
+      const row=document.createElement('div');row.className='track-row';row.dataset.trackId=t.id;
+      const num=document.createElement('div');num.className='num';num.textContent=t.track_order||(i+1);
+      const tm=document.createElement('div');tm.className='tmeta';
+      const tb=document.createElement('b');tb.textContent=t.title||t.file_name||('ترک '+(t.track_order||i+1));
+      const ts=document.createElement('small');ts.textContent=t.performer||d.album.artist;
+      tm.append(tb,ts);
+      const dur=document.createElement('div');dur.className='tdur';dur.textContent=t.duration?fmtTime(t.duration):'';
+      const btn=document.createElement('button');btn.className='playico';btn.type='button';btn.textContent='▶';
+      btn.addEventListener('click',e=>{e.stopPropagation();playFromAlbum(d,i)});
+      row.append(num,tm,dur,btn);
+      row.addEventListener('click',()=>playFromAlbum(d,i));
+      box.append(row);
+    });
+    go('album');
+    highlightPlaying();
+  }catch(e){setStatus('خطا',e.message,'error')}
+}
+$('albumBackBtn').addEventListener('click',()=>go(LAST_PAGE==='album'?'catalog':LAST_PAGE));
+$('playAllBtn').addEventListener('click',()=>{if(CURRENT_ALBUM)playFromAlbum(CURRENT_ALBUM,0)});
+
+async function openArtist(name){
+  try{
+    const d=await api('/api/v1/artists/'+encodeURIComponent(name));
+    $('artistDetailTitle').textContent=d.artist;
+    $('artistDetailSub').textContent=d.album_count+' آلبوم در کاتالوگ';
+    const box=$('artistAlbumList');box.replaceChildren();
+    if(!d.albums.length){box.append(empty('آلبومی برای این آرتیست نیست.'));go('artistDetail');return}
+    d.albums.forEach(x=>{
+      const c=document.createElement('article');c.className='card';
+      const head=document.createElement('div');head.className='cardtop';
+      const cover=document.createElement('div');cover.className='cover';cover.textContent='♫';
+      if(x.has_cover)setCoverEl(cover,x.id);
+      const meta=document.createElement('div');meta.className='meta';
+      const b=document.createElement('b');b.textContent=x.album;
+      const sm=document.createElement('small');sm.textContent=x.track_count+' ترک';
+      meta.append(b,sm);head.append(cover,meta);c.append(head);
+      c.addEventListener('click',()=>openAlbum(x.id));
+      box.append(c);
+    });
+    go('artistDetail');
+  }catch(e){
+    const albums=CATALOG.filter(x=>x.artist===name);
+    $('artistDetailTitle').textContent=name;
+    $('artistDetailSub').textContent=albums.length+' آلبوم';
+    const box=$('artistAlbumList');box.replaceChildren();
+    if(!albums.length){box.append(empty('آلبومی در کاتالوگ نیست. از آرشیو بات فقط آمار در دسترس است.'));}
+    else albums.forEach(x=>{
+      const c=document.createElement('article');c.className='card';
+      const b=document.createElement('b');b.textContent=x.album;c.append(b);
+      c.addEventListener('click',()=>openAlbum(x.id));box.append(c);
+    });
+    go('artistDetail');
+  }
+}
+
+function playFromAlbum(albumData,index){
+  QUEUE=albumData.tracks.map(t=>({
+    id:t.id,
+    title:t.title||t.file_name||'بدون عنوان',
+    artist:t.performer||albumData.album.artist,
+    duration:t.duration||0,
+    sessionId:albumData.album.id,
+    album:albumData.album.album,
+    has_cover:albumData.has_cover
+  }));
+  Q_INDEX=index;
+  playCurrent();
+}
+
+async function playCurrent(){
+  if(Q_INDEX<0||Q_INDEX>=QUEUE.length)return;
+  const t=QUEUE[Q_INDEX];
+  document.body.classList.add('has-player');
+  $('playerBar').classList.add('visible');
+  $('pbTitle').textContent=t.title;
+  $('pbArtist').textContent=t.artist+(t.album?' · '+t.album:'');
+  $('pbDur').textContent=t.duration?fmtTime(t.duration):'—';
+  $('pbCur').textContent='0:00';
+  $('pbSeek').value=0;
+  const cov=$('pbCover');cov.textContent='♫';const old=cov.querySelector('img');if(old)old.remove();
+  if(t.has_cover)setCoverEl(cov,t.sessionId);
+  // HTML audio cannot set Authorization headers; use access_token query param.
+  const src=mediaUrl('/api/v1/media/track/'+t.id)+'?access_token='+encodeURIComponent(TOKEN);
+  audio.src=src;
+  try{await audio.play();$('pbPlay').textContent='⏸'}
+  catch(e){$('pbPlay').textContent='▶';setStatus('پخش','برای پخش تعامل کاربر لازم است یا فایل در دسترس نیست.','error')}
+  highlightPlaying();
+  updatePlayerPage();
+}
+
+function highlightPlaying(){
+  const tid=QUEUE[Q_INDEX]?.id;
+  document.querySelectorAll('.track-row').forEach(row=>{
+    row.classList.toggle('playing',String(row.dataset.trackId)===String(tid));
+  });
+}
+
+function updatePlayerPage(){
+  const box=$('playerQueue');const info=$('playerPageInfo');
+  if(!QUEUE.length){info.innerHTML='<b>آماده</b><span>آلبومی انتخاب نشده است.</span>';box.replaceChildren();return}
+  const cur=QUEUE[Q_INDEX];
+  info.innerHTML='<b>'+(cur?.title||'—')+'</b><span>'+(cur?.artist||'')+' · ترک '+(Q_INDEX+1)+' از '+QUEUE.length+'</span>';
+  box.replaceChildren();
+  QUEUE.forEach((t,i)=>{
+    const row=document.createElement('div');row.className='track-row'+(i===Q_INDEX?' playing':'');
+    const num=document.createElement('div');num.className='num';num.textContent=i+1;
+    const tm=document.createElement('div');tm.className='tmeta';
+    const tb=document.createElement('b');tb.textContent=t.title;
+    const ts=document.createElement('small');ts.textContent=t.artist;
+    tm.append(tb,ts);
+    const dur=document.createElement('div');dur.className='tdur';dur.textContent=t.duration?fmtTime(t.duration):'';
+    row.append(num,tm,dur);
+    row.addEventListener('click',()=>{Q_INDEX=i;playCurrent()});
+    box.append(row);
+  });
+}
+
+$('pbPlay').addEventListener('click',()=>{
+  if(!QUEUE.length)return;
+  if(audio.paused){audio.play();$('pbPlay').textContent='⏸'}else{audio.pause();$('pbPlay').textContent='▶'}
+});
+$('pbPrev').addEventListener('click',()=>{
+  if(!QUEUE.length)return;
+  if(audio.currentTime>3){audio.currentTime=0;return}
+  Q_INDEX=(Q_INDEX-1+QUEUE.length)%QUEUE.length;playCurrent();
+});
+$('pbNext').addEventListener('click',()=>{
+  if(!QUEUE.length)return;
+  Q_INDEX=(Q_INDEX+1)%QUEUE.length;playCurrent();
+});
+$('pbSeek').addEventListener('input',()=>{
+  if(!audio.duration)return;
+  audio.currentTime=($('pbSeek').value/1000)*audio.duration;
+});
+audio.addEventListener('timeupdate',()=>{
+  $('pbCur').textContent=fmtTime(audio.currentTime);
+  if(audio.duration){
+    $('pbDur').textContent=fmtTime(audio.duration);
+    $('pbSeek').value=Math.floor((audio.currentTime/audio.duration)*1000);
+  }
+});
+audio.addEventListener('ended',()=>{
+  if(Q_INDEX<QUEUE.length-1){Q_INDEX++;playCurrent()}
+  else{$('pbPlay').textContent='▶'}
+});
+audio.addEventListener('play',()=>{$('pbPlay').textContent='⏸'});
+audio.addEventListener('pause',()=>{$('pbPlay').textContent='▶'});
+
 async function refreshImportSession(){
- const box=$('importSessionBox'),done=$('completeImportBtn'),cancel=$('cancelImportBtn');
- if(!TOKEN){box.textContent='ابتدا به API متصل شو.';done.classList.add('hidden');cancel.classList.add('hidden');return}
- try{
-  const d=await api('/api/v1/import/sessions/active');
-  if(!d.active){box.innerHTML='<b>وضعیت نشست</b><span>نشست فعالی وجود ندارد.</span>';done.classList.add('hidden');cancel.classList.add('hidden');await refreshCatalog();return}
-  const x=d.session;box.replaceChildren();
-  const b=document.createElement('b');b.textContent='نشست فعال #'+x.id;
-  const info=document.createElement('span');info.textContent=`${x.artist} — ${x.album} | کاور: ${d.cover_received?'دریافت شد':'در انتظار'} | ترک‌ها: ${d.tracks.length}`;
-  box.append(b,info);
-  d.tracks.forEach(t=>{const line=document.createElement('div');line.textContent=`${t.track_order}. ${t.title||t.file_name||'بدون عنوان'}`;box.append(line)});
-  done.dataset.session=x.id;done.classList.toggle('hidden',d.tracks.length<1);cancel.dataset.session=x.id;cancel.classList.remove('hidden');
- }catch(e){box.textContent='خطا: '+e.message}
- await refreshCatalog();
+  const box=$('importSessionBox'),done=$('completeImportBtn'),cancel=$('cancelImportBtn');
+  if(!TOKEN){box.textContent='ابتدا به API متصل شو.';done.classList.add('hidden');cancel.classList.add('hidden');return}
+  try{
+    const d=await api('/api/v1/import/sessions/active');
+    if(!d.active){
+      box.innerHTML='<b>وضعیت نشست</b><span>نشست فعالی وجود ندارد.</span>';
+      done.classList.add('hidden');cancel.classList.add('hidden');
+      await refreshCatalog();return;
+    }
+    const x=d.session;box.replaceChildren();
+    const b=document.createElement('b');b.textContent='نشست فعال #'+x.id;
+    const info=document.createElement('span');info.textContent=x.artist+' — '+x.album+' | کاور: '+(d.cover_received?'دریافت شد':'در انتظار')+' | ترک‌ها: '+d.tracks.length;
+    box.append(b,info);
+    d.tracks.forEach(t=>{
+      const line=document.createElement('div');
+      line.textContent=(t.track_order)+'. '+(t.title||t.file_name||'بدون عنوان')+(t.duration?' ('+fmtTime(t.duration)+')':'');
+      box.append(line);
+    });
+    done.dataset.session=x.id;done.classList.toggle('hidden',d.tracks.length<1);
+    cancel.dataset.session=x.id;cancel.classList.remove('hidden');
+  }catch(e){box.textContent='خطا: '+e.message}
+  await refreshCatalog();
 }
 async function cancelImportSession(){
- const id=$('cancelImportBtn').dataset.session;if(!id)return;
- if(!confirm('نشست فعال لغو و تمام فایل‌های ثبت‌شده در آن حذف شوند؟'))return;
- try{await api('/api/v1/import/sessions/'+id,{method:'DELETE'});setStatus('نشست لغو شد','نشست و اطلاعات وابسته حذف شدند.','ok');await refreshImportSession()}
- catch(e){setStatus('لغو ناموفق',e.message,'error')}
+  const id=$('cancelImportBtn').dataset.session;if(!id)return;
+  if(!confirm('نشست فعال لغو و تمام فایل‌های ثبت‌شده در آن حذف شوند؟'))return;
+  try{await api('/api/v1/import/sessions/'+id,{method:'DELETE'});setStatus('نشست لغو شد','نشست و اطلاعات وابسته حذف شدند.','ok');await refreshImportSession()}
+  catch(e){setStatus('لغو ناموفق',e.message,'error')}
 }
 async function createImportSession(){
- const artist=$('importArtist').value.trim(),album=$('importAlbum').value.trim(),summary=$('importSummary').value.trim(),mode=$('importMode').value,btn=$('createImportBtn');
- if(!artist||!album){setStatus('اطلاعات ناقص','نام آرتیست و نام آلبوم/ترک را وارد کن.','error');return}
- btn.disabled=true;btn.textContent='در حال ایجاد…';
- try{await api('/api/v1/import/sessions',{method:'POST',body:JSON.stringify({artist,album,summary,mode})});setStatus('نشست ایجاد شد','حالا کاور، توضیحات و آهنگ‌ها را به کانال Import بفرست.','ok');await refreshImportSession()}
- catch(e){setStatus('ایجاد نشست ناموفق',e.message,'error')}
- finally{btn.disabled=false;btn.textContent='ایجاد نشست ورود'}
+  const artist=$('importArtist').value.trim(),album=$('importAlbum').value.trim(),summary=$('importSummary').value.trim(),mode=$('importMode').value,btn=$('createImportBtn');
+  if(!artist||!album){setStatus('اطلاعات ناقص','نام آرتیست و نام آلبوم/ترک را وارد کن.','error');return}
+  btn.disabled=true;btn.textContent='در حال ایجاد…';
+  try{await api('/api/v1/import/sessions',{method:'POST',body:JSON.stringify({artist,album,summary,mode})});setStatus('نشست ایجاد شد','حالا کاور، توضیحات و آهنگ‌ها را به کانال Import بفرست.','ok');await refreshImportSession()}
+  catch(e){setStatus('ایجاد نشست ناموفق',e.message,'error')}
+  finally{btn.disabled=false;btn.textContent='ایجاد نشست ورود'}
 }
 async function completeImportSession(){
- const id=$('completeImportBtn').dataset.session;if(!id)return;
- try{const d=await api('/api/v1/import/sessions/'+id+'/complete',{method:'POST'});setStatus('ورود تکمیل شد',`نشست با ${d.tracks} ترک ثبت شد.`,'ok');await refreshImportSession()}
- catch(e){setStatus('تکمیل ناموفق',e.message,'error')}
+  const id=$('completeImportBtn').dataset.session;if(!id)return;
+  try{const d=await api('/api/v1/import/sessions/'+id+'/complete',{method:'POST'});setStatus('ورود تکمیل شد','نشست با '+d.tracks+' ترک ثبت شد.','ok');await refreshImportSession()}
+  catch(e){setStatus('تکمیل ناموفق',e.message,'error')}
 }
+
 $('createImportBtn').addEventListener('click',createImportSession);
-$('completeImportBtn').addEventListener('click',completeImportSession);$('cancelImportBtn').addEventListener('click',cancelImportSession);$('cleanupEmptyBtn').addEventListener('click',cleanupEmptyCatalog);$('refreshCatalogBtn').addEventListener('click',refreshCatalog);
-document.querySelectorAll('[data-go="importer"]').forEach(b=>b.addEventListener('click',refreshImportSession));setInterval(()=>{if($('importer')?.classList.contains('active')&&TOKEN)refreshImportSession()},5000);
-</script></body></html>
+$('completeImportBtn').addEventListener('click',completeImportSession);
+$('cancelImportBtn').addEventListener('click',cancelImportSession);
+$('cleanupEmptyBtn').addEventListener('click',cleanupEmptyCatalog);
+$('refreshCatalogBtn').addEventListener('click',refreshCatalog);
+$('refreshCatalogPageBtn')?.addEventListener('click',refreshCatalog);
+$('catalogSearch')?.addEventListener('input',()=>renderCatalogInto($('catalogPageList'),CATALOG,false));
+document.querySelectorAll('[data-go="importer"]').forEach(b=>b.addEventListener('click',refreshImportSession));
+document.querySelectorAll('[data-go="catalog"]').forEach(b=>b.addEventListener('click',refreshCatalog));
+setInterval(()=>{if($('importer')?.classList.contains('active')&&TOKEN)refreshImportSession()},5000);
+
+$('refreshBtn').addEventListener('click',()=>refreshAll());
+$('archiveSearch').addEventListener('input',renderArchives);
+$('archiveFilter').addEventListener('change',renderArchives);
+$('archiveSort').addEventListener('change',renderArchives);
+$('clearArchiveSearch').addEventListener('click',()=>{$('archiveSearch').value='';renderArchives()});
+$('artistSearch').addEventListener('input',renderArtists);
+$('globalSearch').addEventListener('input',renderGlobal);
+
+(function(){
+  const bar=$('artistLetters');
+  const letters=['#'].concat(Array.from({length:26},(_,i)=>String.fromCharCode(65+i)));
+  letters.forEach(L=>{
+    const b=document.createElement('button');b.textContent=L;
+    b.addEventListener('click',()=>{ARTIST_LETTER=ARTIST_LETTER===L?'':L;bar.querySelectorAll('button').forEach(x=>x.classList.toggle('active',x.textContent===ARTIST_LETTER));renderArtists()});
+    bar.append(b);
+  });
+})();
+
+async function refreshAll(){
+  await Promise.all([refreshDashboard(),refreshArchives(),refreshCatalog()]);
+}
+
+(async()=>{
+  if(TOKEN){
+    $('loginBox').classList.add('hidden');
+    setStatus('در حال اتصال','بررسی نشست ذخیره‌شده…');
+    await refreshAll();
+  }else{
+    setStatus('ورود لازم','آدرس API و کد شش‌رقمی بات را وارد کن.');
+  }
+})();
+</script>
+</body>
+</html>
