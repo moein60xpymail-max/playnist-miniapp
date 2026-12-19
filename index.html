@@ -119,7 +119,7 @@ textarea.field{min-height:90px;resize:vertical}
 .nowplay .np-top button{border:0;background:var(--panel2);color:var(--white);border-radius:12px;padding:8px 12px;font:12px Tahoma}
 .nowplay .np-art-wrap{flex:1;display:flex;align-items:center;justify-content:center;padding:12px 0;min-height:0}
 .nowplay .np-art{width:min(78vw,320px);aspect-ratio:1;border-radius:18px;background:linear-gradient(135deg,#7145a2,#29203a);overflow:hidden;box-shadow:0 18px 50px #000a;display:grid;place-items:center;font-size:64px}
-.nowplay .np-art img{width:100%;height:100%;object-fit:cover}
+.nowplay .np-art img{width:100%;height:100%;object-fit:cover;image-rendering:auto;-webkit-backface-visibility:hidden}
 .nowplay .np-meta{text-align:center;margin:8px 0 14px}
 .nowplay .np-meta h2{margin:0 0 4px;font-size:18px;overflow-wrap:anywhere}
 .nowplay .np-meta p{margin:0;color:var(--muted);font-size:13px}
@@ -410,31 +410,59 @@ function setCoverEl(el,sessionId){
   img.onerror=()=>{el.textContent='♫';if(img.parentNode)img.remove()};
   if(img.getAttribute('data-src')!==src){img.setAttribute('data-src',src);img.src=src}
 }
-/** Prefer per-track artwork, fall back to album cover */
-function setTrackArt(el, trackId, sessionId, hasThumb){
+/**
+ * Artwork loader.
+ * quality: 'high' = always prefer album cover (full Telegram photo, sharp)
+ *          'auto' = album cover if session known, else track thumb
+ * Track Telegram thumbnails are often ~90–320px and look blurry on full player.
+ */
+function artUrl(trackId, sessionId, hasThumb, quality){
+  if(quality==='high' && sessionId){
+    return mediaSrc('/api/v1/media/cover/'+sessionId);
+  }
+  if(sessionId){
+    return mediaSrc('/api/v1/media/cover/'+sessionId);
+  }
+  if(trackId){
+    return mediaSrc('/api/v1/media/track-cover/'+trackId);
+  }
+  return '';
+}
+
+function setTrackArt(el, trackId, sessionId, hasThumb, quality){
   if(!el)return;
   if(!TOKEN){el.textContent='♫';const o=el.querySelector('img');if(o)o.remove();return}
-  let src='';
-  if(trackId && (hasThumb || trackId)){
-    // always try track-cover endpoint (falls back to album on server)
-    src=mediaSrc('/api/v1/media/track-cover/'+trackId);
-  }else if(sessionId){
-    src=mediaSrc('/api/v1/media/cover/'+sessionId);
-  }else{
-    el.textContent='♫';const o=el.querySelector('img');if(o)o.remove();return;
-  }
+  const src=artUrl(trackId, sessionId, hasThumb, quality||'high');
+  if(!src){el.textContent='♫';const o=el.querySelector('img');if(o)o.remove();return}
   el.textContent='';
   let img=el.querySelector('img');
   if(!img){img=document.createElement('img');img.alt='art';el.append(img)}
   img.onerror=()=>{
-    if(sessionId && src.indexOf('track-cover')>=0){
+    // last resort: track-cover endpoint (thumb or album on server)
+    if(trackId && src.indexOf('track-cover')<0){
+      const fb=mediaSrc('/api/v1/media/track-cover/'+trackId);
       img.onerror=()=>{el.textContent='♫';if(img.parentNode)img.remove()};
-      const fb=mediaSrc('/api/v1/media/cover/'+sessionId);
       img.setAttribute('data-src',fb);img.src=fb;
     }else{el.textContent='♫';if(img.parentNode)img.remove()}
   };
   if(img.getAttribute('data-src')!==src){img.setAttribute('data-src',src);img.src=src}
 }
+
+/** Preload high-quality cover; resolves when decoded or fails (never blocks forever). */
+function preloadArt(trackId, sessionId, hasThumb){
+  return new Promise((resolve)=>{
+    const src=artUrl(trackId, sessionId, hasThumb, 'high');
+    if(!src){resolve(null);return}
+    const img=new Image();
+    let done=false;
+    const finish=(ok)=>{if(done)return;done=true;resolve(ok?src:null)};
+    img.onload=()=>finish(true);
+    img.onerror=()=>finish(false);
+    img.src=src;
+    setTimeout(()=>finish(!!img.complete && img.naturalWidth>0), 8000);
+  });
+}
+
 function bump(el){if(!el)return;el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop');setTimeout(()=>el.classList.remove('pop'),280)}
 
 
@@ -834,7 +862,7 @@ function updateNowPlayingUI(){
   if(!t)return;
   $('npTitle').textContent=t.title;
   $('npArtist').textContent=t.artist+(t.album?' · '+t.album:'');
-  setTrackArt($('npArt'), t.id, t.sessionId, !!t.has_thumb);
+  setTrackArt($('npArt'), t.id, t.sessionId, !!t.has_thumb, 'high');
   $('npPlay').textContent=audio.paused?'▶':'⏸';
   $('npShuffle').classList.toggle('active-mode',SHUFFLE);
   $('npRepeat').classList.toggle('active-mode',REPEAT>0);
@@ -862,7 +890,7 @@ async function playCurrent(){
   $('pbDur').textContent=t.duration?fmtTime(t.duration):'—';
   $('pbCur').textContent='0:00';
   $('pbSeek').value=0;
-  setTrackArt($('pbCover'), t.id, t.sessionId, !!t.has_thumb);
+  setTrackArt($('pbCover'), t.id, t.sessionId, !!t.has_thumb, 'high');
   highlightPlaying();
   updatePlayerPage();
   updateNowPlayingUI();
@@ -874,6 +902,20 @@ async function playCurrent(){
       $('pbPlay').textContent='▶';return;
     }
   }catch(e){}
+
+  // High-quality album cover first (not blurry audio thumbnail), then start audio
+  const artSrc=await preloadArt(t.id, t.sessionId, !!t.has_thumb);
+  setTrackArt($('pbCover'), t.id, t.sessionId, !!t.has_thumb, 'high');
+  setTrackArt($('npArt'), t.id, t.sessionId, !!t.has_thumb, 'high');
+  if(artSrc){
+    // force img nodes to the preloaded high-res URL
+    [['pbCover'],['npArt']].forEach(([id])=>{
+      const el=$(id);if(!el)return;
+      let img=el.querySelector('img');
+      if(!img){img=document.createElement('img');img.alt='art';el.textContent='';el.append(img)}
+      img.setAttribute('data-src',artSrc);img.src=artSrc;
+    });
+  }
 
   const src=mediaSrc('/api/v1/media/track/'+t.id);
   try{
