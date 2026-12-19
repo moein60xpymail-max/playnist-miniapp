@@ -410,110 +410,124 @@ function setCoverEl(el,sessionId){
   img.onerror=()=>{el.textContent='♫';if(img.parentNode)img.remove()};
   if(img.getAttribute('data-src')!==src){img.setAttribute('data-src',src);img.src=src}
 }
-/**
- * Artwork loader.
- * quality: 'high' = always prefer album cover (full Telegram photo, sharp)
- *          'auto' = album cover if session known, else track thumb
- * Track Telegram thumbnails are often ~90–320px and look blurry on full player.
- */
-function artUrl(trackId, sessionId, hasThumb, quality){
-  if(quality==='high' && sessionId){
-    return mediaSrc('/api/v1/media/cover/'+sessionId);
-  }
-  if(sessionId){
-    return mediaSrc('/api/v1/media/cover/'+sessionId);
-  }
-  if(trackId){
-    return mediaSrc('/api/v1/media/track-cover/'+trackId);
-  }
-  return '';
+
+/** High-quality album cover URL (full Telegram photo) */
+function albumCoverUrl(sessionId){
+  if(!sessionId||!TOKEN)return '';
+  return mediaSrc('/api/v1/media/cover/'+sessionId);
+}
+/** Track art: quality=high uses album cover first on server; thumb uses small icon */
+function trackCoverUrl(trackId, quality){
+  if(!trackId||!TOKEN)return '';
+  const q = quality==='thumb' ? 'thumb' : 'high';
+  return mediaSrc('/api/v1/media/track-cover/'+trackId)+'&quality='+encodeURIComponent(q);
+}
+// mediaSrc already has ?access_token= — append quality with &
+function trackCoverUrlFixed(trackId, quality){
+  if(!trackId||!TOKEN)return '';
+  const q = quality==='thumb' ? 'thumb' : 'high';
+  const base = mediaUrl('/api/v1/media/track-cover/'+trackId);
+  return base+'?access_token='+encodeURIComponent(TOKEN)+'&quality='+encodeURIComponent(q);
 }
 
-function setTrackArt(el, trackId, sessionId, hasThumb, quality){
+function setCoverEl(el, sessionId){
+  if(!el)return;
+  const src=albumCoverUrl(sessionId);
+  if(!src){el.textContent='♫';const o=el.querySelector('img');if(o)o.remove();return}
+  paintImg(el, src);
+}
+
+/**
+ * Show artwork on an element.
+ * mode: 'player' = must use HQ (album full photo preferred); wait externally via waitForHqCover
+ *       'list'   = can use thumb for speed, falls back to album
+ */
+function setTrackArt(el, trackId, sessionId, hasThumb, mode){
   if(!el)return;
   if(!TOKEN){el.textContent='♫';const o=el.querySelector('img');if(o)o.remove();return}
-  const src=artUrl(trackId, sessionId, hasThumb, quality||'high');
+  let src='';
+  if(mode==='list'){
+    // small list: try track endpoint with thumb preference, still ok if album
+    if(trackId) src=trackCoverUrlFixed(trackId, hasThumb?'thumb':'high');
+    else if(sessionId) src=albumCoverUrl(sessionId);
+  }else{
+    // player / full screen: ALWAYS high quality (album photo preferred server-side)
+    if(sessionId) src=albumCoverUrl(sessionId);
+    else if(trackId) src=trackCoverUrlFixed(trackId, 'high');
+  }
   if(!src){el.textContent='♫';const o=el.querySelector('img');if(o)o.remove();return}
+  paintImg(el, src);
+}
+
+function paintImg(el, src){
   el.textContent='';
   let img=el.querySelector('img');
   if(!img){img=document.createElement('img');img.alt='art';el.append(img)}
-  img.onerror=()=>{
-    // last resort: track-cover endpoint (thumb or album on server)
-    if(trackId && src.indexOf('track-cover')<0){
-      const fb=mediaSrc('/api/v1/media/track-cover/'+trackId);
-      img.onerror=()=>{el.textContent='♫';if(img.parentNode)img.remove()};
-      img.setAttribute('data-src',fb);img.src=fb;
-    }else{el.textContent='♫';if(img.parentNode)img.remove()}
-  };
+  img.onerror=()=>{el.textContent='♫';if(img.parentNode)img.remove()};
   if(img.getAttribute('data-src')!==src){img.setAttribute('data-src',src);img.src=src}
 }
 
-/** Preload high-quality cover; resolves when decoded or fails (never blocks forever). */
-function preloadArt(trackId, sessionId, hasThumb){
+/**
+ * Load all candidate covers, pick the sharpest (largest naturalWidth).
+ * Never starts playback path until the winner is fully decoded.
+ * Candidates: album full photo + track-cover high + track-cover thumb (last resort).
+ */
+function loadImage(src){
   return new Promise((resolve)=>{
-    const src=artUrl(trackId, sessionId, hasThumb, 'high');
     if(!src){resolve(null);return}
     const img=new Image();
     let done=false;
-    const finish=(ok)=>{if(done)return;done=true;resolve(ok?src:null)};
-    img.onload=()=>finish(true);
-    img.onerror=()=>finish(false);
+    const fin=(ok)=>{if(done)return;done=true;resolve(ok?{src,w:img.naturalWidth,h:img.naturalHeight}:null)};
+    img.onload=()=>fin(img.naturalWidth>0);
+    img.onerror=()=>fin(false);
     img.src=src;
-    setTimeout(()=>finish(!!img.complete && img.naturalWidth>0), 8000);
+    setTimeout(()=>fin(img.complete&&img.naturalWidth>0),12000);
+  });
+}
+
+async function waitForHqCover(trackId, sessionId, targetEls){
+  const candidates=[];
+  // Prefer unique track art AND album art; choose largest decoded bitmap
+  if(trackId){
+    candidates.push(trackCoverUrlFixed(trackId,'thumb')); // unique per track (telegram thumb)
+    candidates.push(trackCoverUrlFixed(trackId,'high'));  // server prefers album then thumb
+  }
+  if(sessionId) candidates.push(albumCoverUrl(sessionId));
+
+  // unique list
+  const seen=new Set();
+  const urls=[];
+  for(const u of candidates){if(u&&!seen.has(u)){seen.add(u);urls.push(u)}}
+  if(!urls.length)return null;
+
+  const results=await Promise.all(urls.map(loadImage));
+  const ok=results.filter(Boolean);
+  if(!ok.length)return null;
+  // pick largest width (sharpest available)
+  ok.sort((a,b)=>b.w-a.w);
+  const best=ok[0];
+  (targetEls||[]).forEach(el=>{if(el)paintImg(el,best.src)});
+  return best.src;
+}
+
+function setCoverLoading(els, on){
+  (els||[]).forEach(el=>{
+    if(!el)return;
+    if(on){
+      el.classList.add('cover-loading');
+      if(!el.querySelector('.covspin')){
+        const s=document.createElement('div');s.className='covspin';el.append(s);
+      }
+    }else{
+      el.classList.remove('cover-loading');
+      el.querySelectorAll('.covspin').forEach(x=>x.remove());
+    }
   });
 }
 
 function bump(el){if(!el)return;el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop');setTimeout(()=>el.classList.remove('pop'),280)}
 
 
-async function connect(){
-  API=$('apiUrl').value.trim().replace(/\/$/,'');
-  const code=$('loginCode').value.trim();
-  if(!/^https:\/\//i.test(API)){setStatus('آدرس نامعتبر','آدرس API باید با https:// شروع شود.','error');return}
-  if(!/^\d{6}$/.test(code)){setStatus('کد نامعتبر','کد باید دقیقاً شش رقم باشد.','error');return}
-  const btn=$('connectBtn');btn.disabled=true;btn.textContent='در حال اتصال…';
-  try{
-    const r=await fetch(API+'/api/v1/auth/exchange',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code})});
-    const d=await r.json().catch(()=>({}));
-    if(!r.ok)throw new Error(d.detail||'ورود ناموفق بود');
-    TOKEN=d.access_token;
-    localStorage.setItem('playnist_api_url',API);
-    localStorage.setItem('playnist_access_token',TOKEN);
-    setStatus('متصل شد','نشست امن فعال است.','ok');
-    $('loginBox').classList.add('hidden');
-    await refreshAll();
-  }catch(e){setStatus('ورود ناموفق',e.message,'error')}
-  finally{btn.disabled=false;btn.textContent='اتصال امن'}
-}
-$('connectBtn').addEventListener('click',connect);
-
-async function refreshDashboard(){
-  if(!TOKEN)return;
-  try{
-    const d=await api('/api/v1/dashboard');
-    $('statTracks').textContent=fmt(d.archive_tracks);
-    $('statAlbums').textContent=fmt(d.albums);
-    $('statArtists').textContent=fmt(d.artists);
-    $('statArchives').textContent=fmt(d.archives);
-    setStatus('همگام',d.bot_status==='online'?'بات آنلاین است.':'وضعیت بات نامشخص.','ok');
-  }catch(e){
-    const m=String(e.message);
-    if(m.includes('401')||m.includes('منقضی')||m.includes('وارد')){
-      TOKEN='';localStorage.removeItem('playnist_access_token');
-      $('loginBox').classList.remove('hidden');
-      setStatus('نشست منقضی','دوباره با کد بات وارد شو.','error');
-    }else setStatus('خطا',e.message,'error');
-  }
-}
-async function refreshArchives(){
-  if(!TOKEN)return;
-  try{
-    const d=await api('/api/v1/archives');
-    ARCHIVES=d.items||[];
-    ARTISTS=[...new Map(ARCHIVES.filter(x=>x.artist).map(x=>[norm(x.artist),{name:x.artist,albums:x.albums||0,tracks:x.tracks||0}])).values()];
-    renderArchives();renderArtists();renderGlobal();
-  }catch(e){}
-}
 function empty(msg){const d=document.createElement('div');d.className='empty';d.textContent=msg;return d}
 function makeCard(x){
   const card=document.createElement('article');card.className='card';card.tabIndex=0;
@@ -738,7 +752,7 @@ function makeTrackRow(t, indexInList, listRef){
   const row=document.createElement('div');row.className='track-row';row.dataset.trackId=t.id;
   const art=document.createElement('div');art.className='tcover';art.textContent='♫';
   const sid=t.session_id||t.sessionId;
-  setTrackArt(art, t.id, sid, !!t.has_thumb);
+  setTrackArt(art, t.id, sid, !!t.has_thumb, 'list');
   const tm=document.createElement('div');tm.className='tmeta';
   const tb=document.createElement('b');tb.textContent=t.title||t.file_name||('ترک '+(indexInList+1));
   const ts=document.createElement('small');ts.textContent=(t.performer||t.artist||'')+(t.album?' · '+t.album:'');
@@ -862,7 +876,7 @@ function updateNowPlayingUI(){
   if(!t)return;
   $('npTitle').textContent=t.title;
   $('npArtist').textContent=t.artist+(t.album?' · '+t.album:'');
-  setTrackArt($('npArt'), t.id, t.sessionId, !!t.has_thumb, 'high');
+  setTrackArt($('npArt'), t.id, t.sessionId, !!t.has_thumb, 'player');
   $('npPlay').textContent=audio.paused?'▶':'⏸';
   $('npShuffle').classList.toggle('active-mode',SHUFFLE);
   $('npRepeat').classList.toggle('active-mode',REPEAT>0);
@@ -890,7 +904,7 @@ async function playCurrent(){
   $('pbDur').textContent=t.duration?fmtTime(t.duration):'—';
   $('pbCur').textContent='0:00';
   $('pbSeek').value=0;
-  setTrackArt($('pbCover'), t.id, t.sessionId, !!t.has_thumb, 'high');
+  setTrackArt($('pbCover'), t.id, t.sessionId, !!t.has_thumb, 'player');
   highlightPlaying();
   updatePlayerPage();
   updateNowPlayingUI();
@@ -903,18 +917,18 @@ async function playCurrent(){
     }
   }catch(e){}
 
-  // High-quality album cover first (not blurry audio thumbnail), then start audio
-  const artSrc=await preloadArt(t.id, t.sessionId, !!t.has_thumb);
-  setTrackArt($('pbCover'), t.id, t.sessionId, !!t.has_thumb, 'high');
-  setTrackArt($('npArt'), t.id, t.sessionId, !!t.has_thumb, 'high');
-  if(artSrc){
-    // force img nodes to the preloaded high-res URL
-    [['pbCover'],['npArt']].forEach(([id])=>{
-      const el=$(id);if(!el)return;
-      let img=el.querySelector('img');
-      if(!img){img=document.createElement('img');img.alt='art';el.textContent='';el.append(img)}
-      img.setAttribute('data-src',artSrc);img.src=artSrc;
-    });
+  // Block audio until HQ cover is fully loaded (spinner on art)
+  const artEls=[$('pbCover'),$('npArt')];
+  setCoverLoading(artEls, true);
+  $('pbPlay').textContent='…';
+  $('npPlay').textContent='…';
+  const artSrc=await waitForHqCover(t.id, t.sessionId, artEls);
+  setCoverLoading(artEls, false);
+  if(!artSrc){
+    setTrackArt($('pbCover'), t.id, t.sessionId, !!t.has_thumb, 'player');
+    setTrackArt($('npArt'), t.id, t.sessionId, !!t.has_thumb, 'player');
+    // Allow play even without cover so library isn't bricked; status warns
+    setStatus('کاور','کاور باکیفیت لود نشد؛ پخش ادامه می‌یابد.','info');
   }
 
   const src=mediaSrc('/api/v1/media/track/'+t.id);
@@ -930,6 +944,7 @@ async function playCurrent(){
     $('pbPlay').textContent='▶';return;
   }
 
+  // Only now — after HQ cover attempt finished — start audio
   audio.src=src;
   audio.load();
   try{await audio.play();$('pbPlay').textContent='⏸';$('npPlay').textContent='⏸'}

@@ -1,5 +1,6 @@
-# Playnist Mini App v0.6.6
+# Playnist Mini App v0.6.7
 
-- Prefer high-quality album cover (Telegram photo) over tiny audio thumbnail
-- Preload cover before starting playback on Now Playing / mini player
-- Fixes blurry full-screen artwork compared to Music Tag Bot display
+- HQ cover gate: loads all cover candidates, picks largest image, only then starts audio
+- Loading spinner on cover while waiting
+- List uses per-track thumb when available; player picks sharpest of track+album
+- Restores unique track art in lists without forcing blurry full-screen thumbs only
