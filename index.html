@@ -615,6 +615,38 @@ function renderGlobal(){
   a.forEach(x=>box.append(makeCard(x)));
 }
 
+
+async function refreshDashboard(){
+  if(!TOKEN)return;
+  try{
+    const d=await api('/api/v1/dashboard');
+    if($('statTracks'))$('statTracks').textContent=fmt(d.archive_tracks);
+    if($('statAlbums'))$('statAlbums').textContent=fmt(d.albums);
+    if($('statArtists'))$('statArtists').textContent=fmt(d.artists);
+    if($('statArchives'))$('statArchives').textContent=fmt(d.archives);
+    setStatus('همگام',d.bot_status==='online'?'بات آنلاین است.':'وضعیت بات نامشخص.','ok');
+  }catch(e){
+    const m=String(e.message||'');
+    if(m.includes('401')||m.includes('منقضی')||m.includes('وارد')||m.includes('نشست')){
+      TOKEN='';try{localStorage.removeItem('playnist_access_token')}catch(_){}
+      $('loginBox')?.classList.remove('hidden');
+      setStatus('نشست منقضی','دوباره با کد بات وارد شو.','error');
+    }
+    throw e;
+  }
+}
+async function refreshArchives(){
+  if(!TOKEN)return;
+  try{
+    const d=await api('/api/v1/archives');
+    ARCHIVES=d.items||[];
+    ARTISTS=[...new Map(ARCHIVES.filter(x=>x.artist).map(x=>[norm(x.artist),{name:x.artist,albums:x.albums||0,tracks:x.tracks||0}])).values()];
+    if(typeof renderArchives==='function')renderArchives();
+    if(typeof renderArtists==='function')renderArtists();
+    if(typeof renderGlobal==='function')renderGlobal();
+  }catch(e){/* non-fatal */}
+}
+
 async function refreshCatalog(){
   const box=$('catalogList');const pageBox=$('catalogPageList');
   if(!TOKEN)return;
