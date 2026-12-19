@@ -140,6 +140,12 @@ button:active,.miniBtn:active,.primary:active,.playico:active,.nav button:active
 @keyframes btnPop{0%{transform:scale(1)}45%{transform:scale(1.2)}100%{transform:scale(1)}}
 .track-row .tcover{width:40px;height:40px;border-radius:10px;background:linear-gradient(135deg,#7145a2,#29203a);overflow:hidden;flex:none;display:grid;place-items:center;font-size:14px}
 .track-row .tcover img{width:100%;height:100%;object-fit:cover;display:block}
+
+.np-ctrls #npShuffle{font-size:0;position:relative;width:44px;height:44px}
+.np-ctrls #npShuffle::before{content:"⇄";font-size:18px;position:absolute;inset:0;display:grid;place-items:center;transform:rotate(90deg);transition:transform .2s,color .15s}
+.np-ctrls #npShuffle.active-mode{background:#7c4dff33;border-color:#9b7bff;color:#cbb6ff}
+.np-ctrls #npShuffle.active-mode::before{content:"⇄";color:#e4d4ff;transform:rotate(90deg) scale(1.1)}
+.np-ctrls #npShuffle.pop::before{animation:btnPop .25s ease}
 </style>
 </head>
 <body>
@@ -339,7 +345,7 @@ button:active,.miniBtn:active,.primary:active,.playico:active,.nav button:active
 <span id="npDur">0:00</span>
 </div>
 <div class="np-ctrls">
-<button type="button" id="npShuffle" title="تصادفی">⇝</button>
+<button type="button" id="npShuffle" title="تصادفی">Shuffle</button>
 <button type="button" id="npPrev">⏮</button>
 <button type="button" class="main" id="npPlay">▶</button>
 <button type="button" id="npNext">⏭</button>
@@ -387,11 +393,22 @@ document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=
 document.querySelectorAll('[data-back]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.back)));
 
 async function api(path,opts={}){
-  const r=await fetch(API.replace(/\/$/,'')+path,{
-    ...opts,
-    headers:{'Content-Type':'application/json',...(TOKEN?{Authorization:'Bearer '+TOKEN}:{}),...(opts.headers||{})}
-  });
+  let r;
+  try{
+    r=await fetch(API.replace(/\/$/,'')+path,{
+      ...opts,
+      headers:{'Content-Type':'application/json',...(TOKEN?{Authorization:'Bearer '+TOKEN}:{}),...(opts.headers||{})}
+    });
+  }catch(e){
+    throw new Error('ارتباط با API برقرار نشد. آدرس و اینترنت را چک کن.');
+  }
   const d=await r.json().catch(()=>({}));
+  if(r.status===401){
+    TOKEN='';
+    try{localStorage.removeItem('playnist_access_token')}catch(_){}
+    $('loginBox')?.classList.remove('hidden');
+    throw new Error('نشست منقضی شد؛ دوباره با کد بات وصل شو.');
+  }
   if(!r.ok)throw new Error(typeof d.detail==='string'?d.detail:('HTTP '+r.status));
   return d;
 }
@@ -927,11 +944,11 @@ async function playCurrent(){
   $('npPlay').textContent='…';
   const artSrc=await waitForHqCover(t.id, t.sessionId, artEls);
   setCoverLoading(artEls, false);
+  // Always force per-track art on mini + full player (never leave album collage)
+  setTrackArt($('pbCover'), t.id, t.sessionId, !!t.has_thumb, 'player');
+  setTrackArt($('npArt'), t.id, t.sessionId, !!t.has_thumb, 'player');
   if(!artSrc){
-    setTrackArt($('pbCover'), t.id, t.sessionId, !!t.has_thumb, 'player');
-    setTrackArt($('npArt'), t.id, t.sessionId, !!t.has_thumb, 'player');
-    // Allow play even without cover so library isn't bricked; status warns
-    setStatus('کاور','کاور باکیفیت لود نشد؛ پخش ادامه می‌یابد.','info');
+    setStatus('کاور','کاور ترک لود نشد؛ پخش ادامه می‌یابد.','info');
   }
 
   const src=mediaSrc('/api/v1/media/track/'+t.id);
@@ -1123,10 +1140,29 @@ $('globalSearch').addEventListener('input',renderGlobal);
   });
 })();
 
-async function refreshAll(){await Promise.all([refreshDashboard(),refreshArchives(),refreshCatalog(),refreshTracks(),refreshLikes()])}
+async function refreshAll(){
+  await Promise.all([
+    refreshDashboard().catch(e=>{throw e}),
+    refreshArchives().catch(()=>{}),
+    refreshCatalog().catch(()=>{}),
+    refreshTracks().catch(()=>{}),
+    refreshLikes().catch(()=>{}),
+  ]);
+}
 (async()=>{
-  if(TOKEN){$('loginBox').classList.add('hidden');setStatus('در حال اتصال','بررسی نشست…');await refreshAll()}
-  else setStatus('ورود لازم','آدرس API و کد بات را وارد کن.');
+  if(TOKEN){
+    $('loginBox').classList.add('hidden');
+    setStatus('در حال اتصال','بررسی نشست…');
+    try{
+      await refreshAll();
+      setStatus('متصل','نشست فعال است.','ok');
+    }catch(e){
+      setStatus('قطع اتصال', e.message||'API پاسخ نداد.','error');
+      if(String(e.message||'').includes('منقضی') || String(e.message||'').includes('401')){
+        $('loginBox')?.classList.remove('hidden');
+      }
+    }
+  }else setStatus('ورود لازم','آدرس API و کد بات را وارد کن.');
 })();
 </script>
 </body>
