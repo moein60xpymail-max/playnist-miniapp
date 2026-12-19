@@ -1,9 +1,12 @@
-# Playnist Mini App v0.6.2
+# Playnist API Changelog
 
-- Mini player sits ABOVE bottom nav; nav buttons always remain visible
-- Full-screen Now Playing with large cover art (tap mini cover or title)
-- Shuffle and repeat (off / all / one)
-- ±10s skip on mini bar and full player
-- Close (✕) mini player without losing nav
-- Cover images load via authenticated media URL (access_token)
-- Queue page retained
+## v0.4.2 — 2026-12-19
+- Favorites: table + GET/POST/DELETE `/api/v1/favorites`
+- All tracks: `GET /api/v1/tracks?q=&artist=`
+- Album detail tracks include `liked` flag
+
+## v0.4.1
+- Media stream robustness, media/status endpoint
+
+## v0.4.0
+- Media proxy, Range seek, duration/mime, artists endpoints
