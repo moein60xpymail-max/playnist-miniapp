@@ -78,6 +78,11 @@ textarea.field{min-height:90px;resize:vertical}
 .track-row .tmeta small{color:var(--muted);font-size:10px}
 .track-row .tdur{color:var(--muted);font-size:10px;flex:none}
 .track-row .playico{width:28px;height:28px;border-radius:50%;background:var(--purple);color:#fff;display:grid;place-items:center;font-size:11px;flex:none;border:0}
+.heart{width:28px;height:28px;border-radius:50%;border:0;background:transparent;color:var(--muted);font-size:14px;flex:none;display:grid;place-items:center;cursor:pointer}
+.heart.on{color:#ff6b8a}
+.artist-chip{border:1px solid var(--line);background:var(--panel2);color:var(--muted);border-radius:20px;padding:6px 10px;font:11px Tahoma;cursor:pointer}
+.artist-chip.on{background:var(--purple);color:#fff;border-color:var(--purple)}
+.chiprow{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 10px}
 
 /* Bottom nav — ALWAYS visible, never moved away */
 .nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#16121f;border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px));z-index:60;max-width:560px;margin:0 auto;height:auto;min-height:var(--nav-h)}
@@ -146,7 +151,9 @@ textarea.field{min-height:90px;resize:vertical}
 <button data-go="artists"><i>♬</i><span>آرتیست‌ها</span></button>
 <button data-go="archives"><i>▤</i><span>آرشیوها</span></button>
 <button data-go="importer"><i>＋</i><span>ورود آلبوم</span></button>
-<button data-go="catalog"><i>♫</i><span>کاتالوگ</span></button>
+<button data-go="tracks"><i>♪</i><span>همه آهنگ‌ها</span></button>
+<button data-go="likes"><i>♥</i><span>علاقه‌مندی</span></button>
+<button data-go="catalog"><i>▣</i><span>آلبوم‌ها</span></button>
 <button type="button" id="openNowFromHome"><i>▶</i><span>در حال پخش</span></button>
 </div>
 <div class="status" id="connectionStatus"><b>وضعیت اتصال</b><span>در حال بررسی نشست…</span></div>
@@ -230,6 +237,29 @@ textarea.field{min-height:90px;resize:vertical}
 <div id="catalogPageList" class="list"></div>
 </section>
 
+
+<section id="tracks" class="page">
+<div class="hello"><h1>همه آهنگ‌ها</h1><p>پخش از کل آرشیو؛ فیلتر بر اساس آرتیست یا جست‌وجو.</p></div>
+<div class="toolbar">
+<input id="tracksSearch" class="field" type="search" placeholder="جست‌وجوی آهنگ، آرتیست، آلبوم…">
+<button class="miniBtn" id="refreshTracksBtn">تازه‌سازی</button>
+<button class="miniBtn" id="playAllTracksBtn">▶ پخش همه</button>
+</div>
+<div class="chiprow" id="artistChips"></div>
+<div class="resultline" id="tracksResult"></div>
+<div id="tracksList" class="list"></div>
+</section>
+
+<section id="likes" class="page">
+<div class="hello"><h1>علاقه‌مندی‌ها</h1><p>آهنگ‌هایی که با ♥ لایک کرده‌ای.</p></div>
+<div class="toolbar">
+<button class="miniBtn" id="refreshLikesBtn">تازه‌سازی</button>
+<button class="miniBtn" id="playAllLikesBtn">▶ پخش همه</button>
+</div>
+<div class="resultline" id="likesResult"></div>
+<div id="likesList" class="list"></div>
+</section>
+
 <section id="album" class="page">
 <div class="back-row"><button class="miniBtn" id="albumBackBtn">← بازگشت</button></div>
 <div class="album-hero">
@@ -254,11 +284,11 @@ textarea.field{min-height:90px;resize:vertical}
 
 <nav class="nav">
 <button class="active" data-go="home"><em>⌂</em>خانه</button>
-<button data-go="catalog"><em>♫</em>کاتالوگ</button>
+<button data-go="tracks"><em>♪</em>آهنگ‌ها</button>
+<button data-go="likes"><em>♥</em>علاقه</button>
+<button data-go="catalog"><em>▣</em>آلبوم</button>
 <button data-go="artists"><em>♬</em>آرتیست</button>
-<button data-go="archives"><em>▤</em>آرشیو</button>
 <button data-go="importer"><em>＋</em>ورود</button>
-<button data-go="player"><em>☰</em>صف</button>
 </nav>
 
 <!-- Mini player ABOVE nav -->
@@ -548,20 +578,11 @@ async function openAlbum(sessionId){
     if(d.has_cover)setCoverEl(cov,sessionId);
     cov.onclick=()=>{if(d.has_cover){openNowPlaying();setCoverEl($('npArt'),sessionId)}};
     const box=$('trackList');box.replaceChildren();
-    d.tracks.forEach((t,i)=>{
-      const row=document.createElement('div');row.className='track-row';row.dataset.trackId=t.id;
-      const num=document.createElement('div');num.className='num';num.textContent=t.track_order||(i+1);
-      const tm=document.createElement('div');tm.className='tmeta';
-      const tb=document.createElement('b');tb.textContent=t.title||t.file_name||('ترک '+(t.track_order||i+1));
-      const ts=document.createElement('small');ts.textContent=t.performer||d.album.artist;
-      tm.append(tb,ts);
-      const dur=document.createElement('div');dur.className='tdur';dur.textContent=t.duration?fmtTime(t.duration):'';
-      const btn=document.createElement('button');btn.className='playico';btn.type='button';btn.textContent='▶';
-      btn.addEventListener('click',e=>{e.stopPropagation();playFromAlbum(d,i)});
-      row.append(num,tm,dur,btn);
-      row.addEventListener('click',()=>playFromAlbum(d,i));
-      box.append(row);
-    });
+    const albumList=d.tracks.map(t=>({
+      id:t.id,title:t.title,file_name:t.file_name,performer:t.performer,artist:d.album.artist,
+      album:d.album.album,duration:t.duration,session_id:d.album.id,has_cover:d.has_cover,liked:!!t.liked,track_order:t.track_order
+    }));
+    albumList.forEach((t,i)=>box.append(makeTrackRow(t,i,albumList)));
     go('album');
     highlightPlaying();
   }catch(e){setStatus('خطا',e.message,'error')}
@@ -599,6 +620,122 @@ async function openArtist(name){
     go('artistDetail');
   }
 }
+
+
+let ALL_TRACKS=[];let TRACK_ARTIST_FILTER='';let LIKES=[];
+
+async function toggleLike(trackId, btn){
+  if(!TOKEN||!trackId)return;
+  const isOn=btn&&btn.classList.contains('on');
+  try{
+    if(isOn){
+      await api('/api/v1/favorites/'+trackId,{method:'DELETE'});
+      if(btn)btn.classList.remove('on');
+      // update caches
+      ALL_TRACKS.forEach(t=>{if(t.id===trackId)t.liked=false});
+      LIKES=LIKES.filter(t=>t.id!==trackId);
+    }else{
+      await api('/api/v1/favorites/'+trackId,{method:'POST'});
+      if(btn)btn.classList.add('on');
+      ALL_TRACKS.forEach(t=>{if(t.id===trackId)t.liked=true});
+    }
+    if($('likes')?.classList.contains('active'))renderLikesList();
+    if($('tracks')?.classList.contains('active'))renderTracksList();
+  }catch(e){setStatus('علاقه',e.message,'error')}
+}
+
+function makeTrackRow(t, indexInList, listRef){
+  const row=document.createElement('div');row.className='track-row';row.dataset.trackId=t.id;
+  const num=document.createElement('div');num.className='num';num.textContent=(t.track_order||indexInList+1);
+  const tm=document.createElement('div');tm.className='tmeta';
+  const tb=document.createElement('b');tb.textContent=t.title||t.file_name||('ترک '+(indexInList+1));
+  const ts=document.createElement('small');ts.textContent=(t.performer||t.artist||'')+(t.album?' · '+t.album:'');
+  tm.append(tb,ts);
+  const dur=document.createElement('div');dur.className='tdur';dur.textContent=t.duration?fmtTime(t.duration):'';
+  const heart=document.createElement('button');heart.type='button';heart.className='heart'+(t.liked?' on':'');heart.textContent='♥';
+  heart.title='علاقه‌مندی';
+  heart.addEventListener('click',e=>{e.stopPropagation();toggleLike(t.id,heart)});
+  const btn=document.createElement('button');btn.className='playico';btn.type='button';btn.textContent='▶';
+  btn.addEventListener('click',e=>{e.stopPropagation();playFromTrackList(listRef,indexInList)});
+  row.append(num,tm,dur,heart,btn);
+  row.addEventListener('click',()=>playFromTrackList(listRef,indexInList));
+  return row;
+}
+
+function playFromTrackList(list,index){
+  QUEUE=list.map(t=>({
+    id:t.id,
+    title:t.title||t.file_name||'بدون عنوان',
+    artist:t.performer||t.artist||'',
+    duration:t.duration||0,
+    sessionId:t.session_id||t.sessionId,
+    album:t.album||'',
+    has_cover:!!t.has_cover
+  }));
+  Q_INDEX=index;
+  playCurrent();
+}
+
+async function refreshTracks(){
+  if(!TOKEN)return;
+  try{
+    let path='/api/v1/tracks';
+    const params=[];
+    if(TRACK_ARTIST_FILTER)params.push('artist='+encodeURIComponent(TRACK_ARTIST_FILTER));
+    const q=($('tracksSearch')?.value||'').trim();
+    if(q)params.push('q='+encodeURIComponent(q));
+    if(params.length)path+='?'+params.join('&');
+    const d=await api(path);
+    ALL_TRACKS=d.items||[];
+    // build artist chips from unfiltered set when no search
+    renderArtistChips();
+    renderTracksList();
+  }catch(e){
+    const box=$('tracksList');if(box)box.replaceChildren(empty('خطا: '+e.message));
+  }
+}
+
+function renderArtistChips(){
+  const box=$('artistChips');if(!box)return;
+  // unique artists from current ALL_TRACKS + keep selected
+  const artists=[...new Set(ALL_TRACKS.map(t=>t.artist).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'fa'));
+  box.replaceChildren();
+  const all=document.createElement('button');all.type='button';all.className='artist-chip'+(TRACK_ARTIST_FILTER===''?' on':'');all.textContent='همه';
+  all.addEventListener('click',()=>{TRACK_ARTIST_FILTER='';refreshTracks()});
+  box.append(all);
+  artists.slice(0,40).forEach(name=>{
+    const b=document.createElement('button');b.type='button';b.className='artist-chip'+(TRACK_ARTIST_FILTER===name?' on':'');b.textContent=name;
+    b.addEventListener('click',()=>{TRACK_ARTIST_FILTER=name;refreshTracks()});
+    box.append(b);
+  });
+}
+
+function renderTracksList(){
+  const box=$('tracksList');if(!box)return;box.replaceChildren();
+  $('tracksResult').textContent=fmt(ALL_TRACKS.length)+' آهنگ'+(TRACK_ARTIST_FILTER?' · '+TRACK_ARTIST_FILTER:'');
+  if(!ALL_TRACKS.length){box.append(empty('آهنگی پیدا نشد.'));return}
+  ALL_TRACKS.forEach((t,i)=>box.append(makeTrackRow(t,i,ALL_TRACKS)));
+  highlightPlaying();
+}
+
+async function refreshLikes(){
+  if(!TOKEN)return;
+  try{
+    const d=await api('/api/v1/favorites');
+    LIKES=d.items||[];
+    renderLikesList();
+  }catch(e){
+    const box=$('likesList');if(box)box.replaceChildren(empty('خطا: '+e.message));
+  }
+}
+function renderLikesList(){
+  const box=$('likesList');if(!box)return;box.replaceChildren();
+  $('likesResult').textContent=fmt(LIKES.length)+' مورد علاقه‌مندی';
+  if(!LIKES.length){box.append(empty('هنوز چیزی لایک نکرده‌ای. روی ♥ کنار آهنگ بزن.'));return}
+  LIKES.forEach((t,i)=>box.append(makeTrackRow(t,i,LIKES)));
+  highlightPlaying();
+}
+
 
 function playFromAlbum(albumData,index){
   QUEUE=albumData.tracks.map(t=>({
@@ -820,6 +957,16 @@ $('cleanupEmptyBtn').addEventListener('click',cleanupEmptyCatalog);
 $('refreshCatalogBtn').addEventListener('click',refreshCatalog);
 $('refreshCatalogPageBtn')?.addEventListener('click',refreshCatalog);
 $('catalogSearch')?.addEventListener('input',()=>renderCatalogInto($('catalogPageList'),CATALOG,false));
+
+document.querySelectorAll('[data-go="tracks"]').forEach(b=>b.addEventListener('click',()=>refreshTracks()));
+document.querySelectorAll('[data-go="likes"]').forEach(b=>b.addEventListener('click',()=>refreshLikes()));
+$('refreshTracksBtn')?.addEventListener('click',refreshTracks);
+$('refreshLikesBtn')?.addEventListener('click',refreshLikes);
+$('playAllTracksBtn')?.addEventListener('click',()=>{if(ALL_TRACKS.length)playFromTrackList(ALL_TRACKS,0)});
+$('playAllLikesBtn')?.addEventListener('click',()=>{if(LIKES.length)playFromTrackList(LIKES,0)});
+let tracksSearchTimer=null;
+$('tracksSearch')?.addEventListener('input',()=>{clearTimeout(tracksSearchTimer);tracksSearchTimer=setTimeout(refreshTracks,350)});
+
 document.querySelectorAll('[data-go="importer"]').forEach(b=>b.addEventListener('click',refreshImportSession));
 document.querySelectorAll('[data-go="catalog"]').forEach(b=>b.addEventListener('click',refreshCatalog));
 setInterval(()=>{if($('importer')?.classList.contains('active')&&TOKEN)refreshImportSession()},5000);
@@ -841,7 +988,7 @@ $('globalSearch').addEventListener('input',renderGlobal);
   });
 })();
 
-async function refreshAll(){await Promise.all([refreshDashboard(),refreshArchives(),refreshCatalog()])}
+async function refreshAll(){await Promise.all([refreshDashboard(),refreshArchives(),refreshCatalog(),refreshTracks(),refreshLikes()])}
 (async()=>{
   if(TOKEN){$('loginBox').classList.add('hidden');setStatus('در حال اتصال','بررسی نشست…');await refreshAll()}
   else setStatus('ورود لازم','آدرس API و کد بات را وارد کن.');

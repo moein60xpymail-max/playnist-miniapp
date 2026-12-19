@@ -1,12 +1,8 @@
-# Playnist API Changelog
+# Playnist Mini App v0.6.3
 
-## v0.4.2 — 2026-12-19
-- Favorites: table + GET/POST/DELETE `/api/v1/favorites`
-- All tracks: `GET /api/v1/tracks?q=&artist=`
-- Album detail tracks include `liked` flag
-
-## v0.4.1
-- Media stream robustness, media/status endpoint
-
-## v0.4.0
-- Media proxy, Range seek, duration/mime, artists endpoints
+- ♥ like/unlike on every track (album, all-tracks, favorites)
+- صفحه علاقه‌مندی‌ها (Likes)
+- صفحه همه آهنگ‌ها با فیلتر آرتیست و جست‌وجو
+- پخش همه از لیست آهنگ‌ها یا لایک‌ها
+- منوی پایین: خانه / آهنگ‌ها / علاقه / آلبوم / آرتیست / ورود
+- مرور آلبوم‌محور قبلی حفظ شده
