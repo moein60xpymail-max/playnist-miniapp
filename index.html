@@ -6,7 +6,7 @@
 <style>
 :root{color-scheme:dark;--bg:#100d18;--panel:#1b1626;--panel2:#241c32;--purple:#9b69f5;--purple2:#c1a0ff;--muted:#a79bb8;--line:#342944;--white:#f8f4ff;--green:#6ddea8;--red:#ff7b9c;--player-h:78px}
 *{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--white);font:13px/1.65 Tahoma,Arial,sans-serif;min-height:100%}
-body{padding-bottom:calc(var(--player-h) + 64px + env(safe-area-inset-bottom,0px))}
+body{padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))}
 .wrap{max-width:560px;margin:0 auto;padding:14px 14px 8px}
 .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
 .brand{display:flex;gap:10px;align-items:center}.logo{width:36px;height:36px;border-radius:12px;background:linear-gradient(135deg,#9b69f5,#5a2f9a);display:grid;place-items:center;font-size:16px}
@@ -78,9 +78,11 @@ body.has-player .nav{bottom:var(--player-h)}
 .track-row .tmeta small{color:var(--muted);font-size:10px}
 .track-row .tdur{color:var(--muted);font-size:10px;flex:none}
 .track-row .playico{width:28px;height:28px;border-radius:50%;background:var(--purple);color:#fff;display:grid;place-items:center;font-size:11px;flex:none;border:0}
-.playerbar{position:fixed;left:0;right:0;bottom:0;z-index:50;background:#1a1524;border-top:1px solid var(--line);padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px));max-width:560px;margin:0 auto;transform:translateY(110%);transition:transform .22s ease;box-shadow:0 -8px 24px #0006}
+.playerbar{position:fixed;left:0;right:0;bottom:58px;z-index:50;background:#1a1524;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:10px 12px;max-width:560px;margin:0 auto;transform:translateY(calc(100% + 70px));transition:transform .22s ease;box-shadow:0 -8px 28px #0008}
 .playerbar.visible{transform:translateY(0)}
-body.has-player .playerbar{bottom:52px}
+body.has-player{padding-bottom:calc(var(--player-h) + 72px + env(safe-area-inset-bottom,0px))}
+.playerbar .pctrls button.skip{width:30px;height:30px;font-size:10px;background:#2a2340}
+.playerbar .pctrls button.closebtn{width:28px;height:28px;font-size:12px;background:transparent;border:1px solid var(--line);color:var(--muted)}
 .playerbar .row{display:flex;align-items:center;gap:10px}
 .playerbar .pcov{width:42px;height:42px;border-radius:10px;background:linear-gradient(135deg,#7145a2,#29203a);overflow:hidden;flex:none;display:grid;place-items:center;font-size:16px}
 .playerbar .pcov img{width:100%;height:100%;object-fit:cover}
@@ -239,9 +241,12 @@ body.has-player .playerbar{bottom:52px}
 <div class="pcov" id="pbCover">♫</div>
 <div class="pinfo"><b id="pbTitle">—</b><small id="pbArtist">—</small></div>
 <div class="pctrls">
+<button type="button" class="skip" id="pbBack10" title="۱۰ ثانیه عقب">−۱۰</button>
 <button type="button" id="pbPrev" title="قبلی">⏮</button>
 <button type="button" class="main" id="pbPlay" title="پخش/توقف">▶</button>
 <button type="button" id="pbNext" title="بعدی">⏭</button>
+<button type="button" class="skip" id="pbFwd10" title="۱۰ ثانیه جلو">+۱۰</button>
+<button type="button" class="closebtn" id="pbClose" title="بستن">✕</button>
 </div>
 </div>
 <div class="seek">
@@ -302,8 +307,15 @@ async function api(path,opts={}){
 function mediaUrl(path){return API.replace(/\/$/,'')+path}
 
 async function authFetchBlob(path){
-  const r=await fetch(mediaUrl(path),{headers:{Authorization:'Bearer '+TOKEN}});
+  // Try Authorization header first
+  let r=await fetch(mediaUrl(path),{headers:{Authorization:'Bearer '+TOKEN}});
+  if(!r.ok){
+    // Fallback: access_token query (same as audio)
+    r=await fetch(mediaUrl(path)+'?access_token='+encodeURIComponent(TOKEN));
+  }
   if(!r.ok)throw new Error('media '+r.status);
+  const ct=(r.headers.get('content-type')||'');
+  if(ct.includes('application/json'))throw new Error('media json error');
   return URL.createObjectURL(await r.blob());
 }
 
@@ -312,12 +324,18 @@ async function setCoverEl(el,sessionId){
   if(!sessionId||!TOKEN){el.textContent='♫';const old=el.querySelector('img');if(old)old.remove();return}
   try{
     let url=coverCache.get(sessionId);
-    if(!url){url=await authFetchBlob('/api/v1/media/cover/'+sessionId);coverCache.set(sessionId,url)}
+    if(!url){
+      url=await authFetchBlob('/api/v1/media/cover/'+sessionId);
+      coverCache.set(sessionId,url);
+    }
     el.textContent='';
     let img=el.querySelector('img');
     if(!img){img=document.createElement('img');img.alt='cover';el.append(img)}
     img.src=url;
-  }catch{el.textContent='♫';const old=el.querySelector('img');if(old)old.remove()}
+  }catch(e){
+    el.textContent='♫';
+    const old=el.querySelector('img');if(old)old.remove();
+  }
 }
 
 async function connect(){
@@ -586,15 +604,47 @@ async function playCurrent(){
   $('pbDur').textContent=t.duration?fmtTime(t.duration):'—';
   $('pbCur').textContent='0:00';
   $('pbSeek').value=0;
-  const cov=$('pbCover');cov.textContent='♫';const old=cov.querySelector('img');if(old)old.remove();
+  const cov=$('pbCover');cov.textContent='♫';const oldImg=cov.querySelector('img');if(oldImg)oldImg.remove();
   if(t.has_cover)setCoverEl(cov,t.sessionId);
-  // HTML audio cannot set Authorization headers; use access_token query param.
-  const src=mediaUrl('/api/v1/media/track/'+t.id)+'?access_token='+encodeURIComponent(TOKEN);
-  audio.src=src;
-  try{await audio.play();$('pbPlay').textContent='⏸'}
-  catch(e){$('pbPlay').textContent='▶';setStatus('پخش','برای پخش تعامل کاربر لازم است یا فایل در دسترس نیست.','error')}
   highlightPlaying();
   updatePlayerPage();
+
+  // Verify media proxy first
+  try{
+    const st=await api('/api/v1/media/status');
+    if(!st.media_proxy){
+      setStatus('پخش ناموفق','BOT_TOKEN روی API تنظیم نشده است. در Render متغیر BOT_TOKEN را اضافه کن.','error');
+      $('pbPlay').textContent='▶';
+      return;
+    }
+  }catch(e){/* continue; older API may not have status */}
+
+  const src=mediaUrl('/api/v1/media/track/'+t.id)+'?access_token='+encodeURIComponent(TOKEN);
+  // Probe the stream before assigning to <audio>
+  try{
+    const probe=await fetch(src,{method:'GET',headers:{Range:'bytes=0-1'}});
+    if(!probe.ok){
+      let detail='';
+      try{const j=await probe.json();detail=j.detail||''}catch(_){ }
+      setStatus('پخش ناموفق','دریافت فایل صوت ناموفق ('+probe.status+'). '+(detail||'BOT_TOKEN و دسترسی بات به فایل را بررسی کن.'),'error');
+      $('pbPlay').textContent='▶';
+      return;
+    }
+  }catch(e){
+    setStatus('پخش ناموفق','ارتباط با پراکسی رسانه برقرار نشد: '+e.message,'error');
+    $('pbPlay').textContent='▶';
+    return;
+  }
+
+  audio.src=src;
+  audio.load();
+  try{
+    await audio.play();
+    $('pbPlay').textContent='⏸';
+  }catch(e){
+    $('pbPlay').textContent='▶';
+    setStatus('پخش','مرورگر پخش را مسدود کرد یا فایل نامعتبر است. دوباره روی ترک بزن.','error');
+  }
 }
 
 function highlightPlaying(){
@@ -637,6 +687,26 @@ $('pbNext').addEventListener('click',()=>{
   if(!QUEUE.length)return;
   Q_INDEX=(Q_INDEX+1)%QUEUE.length;playCurrent();
 });
+$('pbBack10').addEventListener('click',()=>{
+  if(!audio.src)return;
+  audio.currentTime=Math.max(0,(audio.currentTime||0)-10);
+});
+$('pbFwd10').addEventListener('click',()=>{
+  if(!audio.src)return;
+  const max=audio.duration||1e9;
+  audio.currentTime=Math.min(max,(audio.currentTime||0)+10);
+});
+$('pbClose').addEventListener('click',()=>{
+  audio.pause();
+  audio.removeAttribute('src');
+  audio.load();
+  QUEUE=[];Q_INDEX=-1;
+  $('playerBar').classList.remove('visible');
+  document.body.classList.remove('has-player');
+  $('pbPlay').textContent='▶';
+  highlightPlaying();
+  updatePlayerPage();
+});
 $('pbSeek').addEventListener('input',()=>{
   if(!audio.duration)return;
   audio.currentTime=($('pbSeek').value/1000)*audio.duration;
@@ -654,6 +724,7 @@ audio.addEventListener('ended',()=>{
 });
 audio.addEventListener('play',()=>{$('pbPlay').textContent='⏸'});
 audio.addEventListener('pause',()=>{$('pbPlay').textContent='▶'});
+audio.addEventListener('error',()=>{setStatus('خطای پخش','فایل صوت بارگذاری نشد. BOT_TOKEN و دسترسی بات را در API بررسی کن.','error');$('pbPlay').textContent='▶'});
 
 async function refreshImportSession(){
   const box=$('importSessionBox'),done=$('completeImportBtn'),cancel=$('cancelImportBtn');
