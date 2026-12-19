@@ -1,7 +1,9 @@
-# Playnist Mini App v0.6.1
+# Playnist Mini App v0.6.2
 
-- Player bar raised above bottom nav (no overlap)
-- ±10 second skip buttons and close (✕) button
-- Preflight media check before play; clear error if BOT_TOKEN missing or stream fails
-- Cover load fallback via access_token query
-- Audio error handler with user-visible status message
+- Mini player sits ABOVE bottom nav; nav buttons always remain visible
+- Full-screen Now Playing with large cover art (tap mini cover or title)
+- Shuffle and repeat (off / all / one)
+- ±10s skip on mini bar and full player
+- Close (✕) mini player without losing nav
+- Cover images load via authenticated media URL (access_token)
+- Queue page retained
