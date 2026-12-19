@@ -1,5 +1,4 @@
-# Playnist Mini App v0.6.4
-
-- Heart turns solid red with pop animation when liked
-- Like button on full-screen Now Playing
-- Clearer error if API is still older than v0.4.2 (Not Found on tracks/favorites)
+# Playnist Mini App v0.6.5
+- Button press animations site-wide + play/control pop
+- Track list shows per-track art via track-cover (fallback album)
+- Mini player and Now Playing use track artwork when available
