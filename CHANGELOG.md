@@ -1,4 +1,5 @@
-# Playnist Mini App v0.7.6
+# Playnist Mini App v0.7.7
 
-- Playlist cards: name on first line, kind+count on second; delete removes whole list
-- Artist chips on tracks page split multi-artist (Lenna | Mehyad separate)
+- No pre-made mood playlists; clearer playlist name layout
+- Track row: ✕ delete from archive
+- «حذف تکراری» on all-tracks page

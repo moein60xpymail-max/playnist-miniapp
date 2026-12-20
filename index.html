@@ -294,6 +294,7 @@ button:active,.miniBtn:active,.primary:active,.playico:active,.nav button:active
 </select>
 <button class="miniBtn" id="shuffleTracksBtn">شافل</button>
 <button class="miniBtn" id="playAllTracksBtn">▶ پخش</button>
+<button class="miniBtn" id="dedupeTracksBtn">حذف تکراری</button>
 <button class="miniBtn" id="refreshTracksBtn">تازه‌سازی</button>
 </div>
 <div class="chiprow" id="artistChips"></div>
@@ -314,7 +315,7 @@ button:active,.miniBtn:active,.primary:active,.playico:active,.nav button:active
 
 
 <section id="playlists" class="page">
-<div class="hello"><h1>پلی‌لیست‌ها</h1><p>مودهای آماده و پلی‌لیست‌های شخصی.</p></div>
+<div class="hello"><h1>پلی‌لیست‌ها</h1><p>پلی‌لیست‌های شخصی خودت را بساز.</p></div>
 <div class="toolbar">
 <input id="newPlaylistName" class="field" type="text" placeholder="نام پلی‌لیست جدید…">
 <button class="miniBtn" id="createPlaylistBtn">＋ ساخت</button>
@@ -909,7 +910,20 @@ function makeTrackRow(t, indexInList, listRef){
   heart.addEventListener('click',e=>{e.stopPropagation();toggleLike(t.id,heart)});
   const btn=document.createElement('button');btn.className='playico';btn.type='button';btn.textContent='▶';
   btn.addEventListener('click',e=>{e.stopPropagation();bump(btn);playFromTrackList(listRef,indexInList)});
-  row.append(art,tm,dur,heart,btn);
+  const del=document.createElement('button');del.type='button';del.className='heart';del.textContent='✕';del.title='حذف از آرشیو';
+  del.style.fontSize='12px';
+  del.addEventListener('click',async e=>{
+    e.stopPropagation();
+    if(!confirm('حذف «'+(t.title||t.file_name||'ترک')+'» از آرشیو؟'))return;
+    try{
+      await api('/api/v1/tracks/'+t.id,{method:'DELETE'});
+      row.remove();
+      ALL_TRACKS=ALL_TRACKS.filter(x=>x.id!==t.id);
+      LIKES=LIKES.filter(x=>x.id!==t.id);
+      setStatus('حذف','ترک حذف شد.','ok');
+    }catch(err){setStatus('حذف',err.message,'error')}
+  });
+  row.append(art,tm,dur,heart,del,btn);
   row.addEventListener('click',()=>playFromTrackList(listRef,indexInList));
   return row;
 }
@@ -1326,6 +1340,16 @@ $('playlistPickerBg')?.addEventListener('click',closePlaylistPicker);
 
 
 $('refreshTracksBtn')?.addEventListener('click',refreshTracks);
+
+$('dedupeTracksBtn')?.addEventListener('click',async()=>{
+  if(!confirm('ترک‌های تکراری (همان عنوان و مدت) حذف شوند و یکی بماند؟'))return;
+  try{
+    const d=await api('/api/v1/tracks/dedupe',{method:'POST'});
+    setStatus('تکراری', (d.deleted||0)+' مورد حذف شد.','ok');
+    await refreshTracks();
+  }catch(e){setStatus('تکراری',e.message,'error')}
+});
+
 $('refreshLikesBtn')?.addEventListener('click',refreshLikes);
 $('playAllTracksBtn')?.addEventListener('click',()=>{if(ALL_TRACKS.length)playFromTrackList(ALL_TRACKS,0)});
 $('playAllLikesBtn')?.addEventListener('click',()=>{if(LIKES.length)playFromTrackList(LIKES,0)});
