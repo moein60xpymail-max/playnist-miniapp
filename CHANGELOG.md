@@ -1,5 +1,3 @@
-# Playnist Mini App v0.7.4
+# Playnist Mini App v0.7.5
 
-- Artists page loads /api/v1/artists (catalog multi-artist)
-- Tap artist name on player → artist page
-- Clearer artist error if API down/old
+- Fix: define missing refreshCatalogArtists (boot error)

@@ -651,6 +651,29 @@ function renderArchives(){
   if(!a.length){box.append(empty('آرشیوی پیدا نشد.'));return}
   a.forEach(x=>box.append(makeCard(x)));
 }
+
+let CATALOG_ARTISTS=[];
+async function refreshCatalogArtists(){
+  if(!TOKEN)return;
+  try{
+    const d=await api('/api/v1/artists');
+    CATALOG_ARTISTS=d.items||[];
+    const fromCat=CATALOG_ARTISTS.map(x=>({
+      name:x.artist,
+      albums:x.album_count||0,
+      tracks:x.track_count||0,
+      singles:x.single_count||0,
+      collabs:x.collab_count||0,
+      cover_session_id:x.cover_session_id,
+      source:'catalog'
+    }));
+    if(fromCat.length) ARTISTS=fromCat;
+    if(typeof renderArtists==='function') renderArtists();
+  }catch(e){
+    setStatus('آرتیست', e.message||'خطا','error');
+  }
+}
+
 function renderArtists(){
   const box=$('artistList');if(!box)return;box.replaceChildren();
   const q=norm($('artistSearch').value);
@@ -1463,7 +1486,7 @@ async function refreshAll(){
     refreshPlaylists(),
     refreshCatalogArtists(),
     refreshStatsSummary(),
-    refreshCatalogArtists(),
+    
   ]);
   const dash=results[0];
   if(dash.status==='rejected') throw dash.reason;
