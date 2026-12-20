@@ -962,15 +962,23 @@ function playShuffled(list){
 }
 
 
+function splitArtistNames(raw){
+  return String(raw||'').split(/\s*(?:,|،|&|×|\/|\bx\b|\bft\.?|\bfeat\.?|\bfeaturing)\s*/i)
+    .map(s=>s.trim()).filter(Boolean);
+}
 function renderArtistChips(){
   const box=$('artistChips');if(!box)return;
-  // unique artists from current ALL_TRACKS + keep selected
-  const artists=[...new Set(ALL_TRACKS.map(t=>t.artist).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'fa'));
+  const artists=new Set();
+  ALL_TRACKS.forEach(t=>{
+    splitArtistNames(t.artist).forEach(a=>artists.add(a));
+    if(t.performer) splitArtistNames(t.performer).forEach(a=>artists.add(a));
+  });
+  const list=[...artists].sort((a,b)=>a.localeCompare(b,'fa'));
   box.replaceChildren();
   const all=document.createElement('button');all.type='button';all.className='artist-chip'+(TRACK_ARTIST_FILTER===''?' on':'');all.textContent='همه';
   all.addEventListener('click',()=>{TRACK_ARTIST_FILTER='';refreshTracks()});
   box.append(all);
-  artists.slice(0,40).forEach(name=>{
+  list.slice(0,50).forEach(name=>{
     const b=document.createElement('button');b.type='button';b.className='artist-chip'+(TRACK_ARTIST_FILTER===name?' on':'');b.textContent=name;
     b.addEventListener('click',()=>{TRACK_ARTIST_FILTER=name;refreshTracks()});
     box.append(b);
@@ -1382,20 +1390,27 @@ async function refreshPlaylists(){
 }
 function renderPlaylists(){
   const box=$('playlistsList');if(!box)return;box.replaceChildren();
-  if(!PLAYLISTS.length){box.append(empty('پلی‌لیستی نیست.'));return}
+  if(!PLAYLISTS.length){box.append(empty('پلی‌لیستی نیست. با ＋ ساخت یکی بساز.'));return}
   PLAYLISTS.forEach(pl=>{
-    const row=document.createElement('div');row.className='card';
-    const kindLabel = pl.is_system ? 'مود آماده' : 'شخصی';
-    row.innerHTML='<b>'+escapeHtml(pl.name)+'</b><small>'+kindLabel+' · '+fmt(pl.track_count||0)+' ترک</small>';
-    row.addEventListener('click',()=>openPlaylist(pl.id));
-    const del=document.createElement('button');del.className='miniBtn';del.textContent='حذف';del.style.marginTop='6px';
+    const row=document.createElement('div');row.className='pl-card';
+    const meta=document.createElement('div');meta.className='pl-meta';
+    const b=document.createElement('b');b.textContent=pl.name;
+    const sm=document.createElement('small');
+    sm.textContent=(pl.is_system?'مود آماده':'شخصی')+' · '+fmt(pl.track_count||0)+' ترک';
+    meta.append(b,sm);
+    meta.addEventListener('click',()=>openPlaylist(pl.id));
+    const del=document.createElement('button');del.type='button';del.className='miniBtn pl-del';del.textContent='حذف';
     del.addEventListener('click',async e=>{
-      e.stopPropagation();
-      const msg = pl.is_system ? ('حذف «'+pl.name+'»؟ (مود آماده بعداً دوباره ساخته می‌شود)') : 'حذف پلی‌لیست؟';
-      if(!confirm(msg))return;
-      try{await api('/api/v1/playlists/'+pl.id,{method:'DELETE'});refreshPlaylists()}catch(err){setStatus('حذف',err.message,'error')}
+      e.preventDefault();e.stopPropagation();
+      if(!confirm('حذف کامل «'+pl.name+'»؟ این دسته از لیست برداشته می‌شود.'))return;
+      try{
+        await api('/api/v1/playlists/'+pl.id,{method:'DELETE'});
+        PLAYLISTS=PLAYLISTS.filter(x=>x.id!==pl.id);
+        renderPlaylists();
+        setStatus('حذف','«'+pl.name+'» حذف شد.','ok');
+      }catch(err){setStatus('حذف',err.message,'error')}
     });
-    row.append(del);
+    row.append(meta,del);
     box.append(row);
   });
 }

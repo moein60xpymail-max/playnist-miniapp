@@ -1,3 +1,4 @@
-# Playnist Mini App v0.7.5
+# Playnist Mini App v0.7.6
 
-- Fix: define missing refreshCatalogArtists (boot error)
+- Playlist cards: name on first line, kind+count on second; delete removes whole list
+- Artist chips on tracks page split multi-artist (Lenna | Mehyad separate)
