@@ -161,6 +161,7 @@ button:active,.miniBtn:active,.primary:active,.playico:active,.nav button:active
 <div class="stat"><div class="ico">▣</div><b id="statAlbums">—</b><small>آلبوم‌ها</small></div>
 <div class="stat"><div class="ico">♬</div><b id="statArtists">—</b><small>آرتیست‌ها</small></div>
 <div class="stat"><div class="ico">▤</div><b id="statArchives">—</b><small>آرشیوها</small></div>
+<div class="stat"><div class="ico">▶</div><b id="statPlays">—</b><small>پخش‌ها</small></div>
 </div>
 <div class="section-head"><h2>دسترسی سریع</h2></div>
 <div class="quick">
@@ -256,11 +257,25 @@ button:active,.miniBtn:active,.primary:active,.playico:active,.nav button:active
 
 
 <section id="tracks" class="page">
-<div class="hello"><h1>همه آهنگ‌ها</h1><p>پخش از کل آرشیو؛ فیلتر بر اساس آرتیست یا جست‌وجو.</p></div>
+<div class="hello"><h1>همه آهنگ‌ها</h1><p>جست‌وجو، مرتب‌سازی و شافل روی کل آرشیو.</p></div>
 <div class="toolbar">
 <input id="tracksSearch" class="field" type="search" placeholder="جست‌وجوی آهنگ، آرتیست، آلبوم…">
+</div>
+<div class="toolbar" style="flex-wrap:wrap;gap:6px">
+<select id="tracksSort" class="field" style="flex:1;min-width:120px">
+<option value="artist">آرتیست</option>
+<option value="title">نام آهنگ</option>
+<option value="duration">مدت</option>
+<option value="recent">تازه‌وارد</option>
+<option value="plays">پرتکرار</option>
+</select>
+<select id="tracksOrder" class="field" style="width:auto">
+<option value="asc">صعودی</option>
+<option value="desc">نزولی</option>
+</select>
+<button class="miniBtn" id="shuffleTracksBtn">شافل</button>
+<button class="miniBtn" id="playAllTracksBtn">▶ پخش</button>
 <button class="miniBtn" id="refreshTracksBtn">تازه‌سازی</button>
-<button class="miniBtn" id="playAllTracksBtn">▶ پخش همه</button>
 </div>
 <div class="chiprow" id="artistChips"></div>
 <div class="resultline" id="tracksResult"></div>
@@ -271,12 +286,33 @@ button:active,.miniBtn:active,.primary:active,.playico:active,.nav button:active
 <div class="hello"><h1>علاقه‌مندی‌ها</h1><p>آهنگ‌هایی که با ♥ لایک کرده‌ای.</p></div>
 <div class="toolbar">
 <button class="miniBtn" id="refreshLikesBtn">تازه‌سازی</button>
+<button class="miniBtn" id="shuffleLikesBtn">شافل</button>
 <button class="miniBtn" id="playAllLikesBtn">▶ پخش همه</button>
 </div>
 <div class="resultline" id="likesResult"></div>
 <div id="likesList" class="list"></div>
 </section>
 
+
+<section id="playlists" class="page">
+<div class="hello"><h1>پلی‌لیست‌ها</h1><p>مودهای آماده و پلی‌لیست‌های شخصی.</p></div>
+<div class="toolbar">
+<input id="newPlaylistName" class="field" type="text" placeholder="نام پلی‌لیست جدید…">
+<button class="miniBtn" id="createPlaylistBtn">＋ ساخت</button>
+<button class="miniBtn" id="refreshPlaylistsBtn">تازه‌سازی</button>
+</div>
+<div id="playlistsList" class="list"></div>
+</section>
+
+<section id="playlistDetail" class="page">
+<div class="toolbar">
+<button class="miniBtn" data-go="playlists">← بازگشت</button>
+<button class="miniBtn" id="shufflePlaylistBtn">شافل</button>
+<button class="miniBtn" id="playPlaylistBtn">▶ پخش</button>
+</div>
+<div class="hello"><h1 id="playlistTitle">پلی‌لیست</h1><p id="playlistMeta"></p></div>
+<div id="playlistTracks" class="list"></div>
+</section>
 <section id="album" class="page">
 <div class="back-row"><button class="miniBtn" id="albumBackBtn">← بازگشت</button></div>
 <div class="album-hero">
@@ -303,6 +339,7 @@ button:active,.miniBtn:active,.primary:active,.playico:active,.nav button:active
 <button class="active" data-go="home"><em>⌂</em>خانه</button>
 <button data-go="tracks"><em>♪</em>آهنگ‌ها</button>
 <button data-go="likes"><em>♥</em>علاقه</button>
+<button data-go="playlists"><em>☰</em>پلی‌لیست</button>
 <button data-go="catalog"><em>▣</em>آلبوم</button>
 <button data-go="artists"><em>♬</em>آرتیست</button>
 <button data-go="importer"><em>＋</em>ورود</button>
@@ -355,6 +392,17 @@ button:active,.miniBtn:active,.primary:active,.playico:active,.nav button:active
 <button type="button" id="npBack10">−۱۰ ثانیه</button>
 <button type="button" class="np-like" id="npLike" title="علاقه‌مندی">♥</button>
 <button type="button" id="npFwd10">+۱۰ ثانیه</button>
+</div>
+<div class="np-extra">
+<select id="npSleep" class="field" style="flex:1">
+<option value="0">Sleep: خاموش</option>
+<option value="end">پایان این ترک</option>
+<option value="15">۱۵ دقیقه</option>
+<option value="30">۳۰ دقیقه</option>
+<option value="45">۴۵ دقیقه</option>
+<option value="60">۶۰ دقیقه</option>
+</select>
+<button type="button" class="miniBtn" id="addToPlaylistBtn">＋ پلی‌لیست</button>
 </div>
 </div>
 
@@ -844,16 +892,29 @@ async function refreshTracks(){
     if(TRACK_ARTIST_FILTER)params.push('artist='+encodeURIComponent(TRACK_ARTIST_FILTER));
     const q=($('tracksSearch')?.value||'').trim();
     if(q)params.push('q='+encodeURIComponent(q));
+    const sort=$('tracksSort')?.value||'artist';
+    const order=$('tracksOrder')?.value||'asc';
+    params.push('sort='+encodeURIComponent(sort));
+    params.push('order='+encodeURIComponent(order));
     if(params.length)path+='?'+params.join('&');
     const d=await api(path);
     ALL_TRACKS=d.items||[];
-    // build artist chips from unfiltered set when no search
     renderArtistChips();
     renderTracksList();
   }catch(e){
-    const box=$('tracksList');if(box){const m=String(e.message||'');box.replaceChildren(empty((m.includes('404')||m.toLowerCase().includes('not found'))?'API هنوز v0.4.2 نیست. فایل Playnist_API_v0.4.2 را روی Render دیپلوی کن.':'خطا: '+m));}
+    const box=$('tracksList');if(box){const m=String(e.message||'');box.replaceChildren(empty('خطا: '+m));}
   }
 }
+function shuffleArray(arr){
+  const a=arr.slice();
+  for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
+  return a;
+}
+function playShuffled(list){
+  if(!list||!list.length)return;
+  playFromTrackList(shuffleArray(list),0);
+}
+
 
 function renderArtistChips(){
   const box=$('artistChips');if(!box)return;
@@ -999,9 +1060,14 @@ async function playCurrent(){
   // Only now — after HQ cover attempt finished — start audio
   audio.src=src;
   audio.load();
-  try{await audio.play();$('pbPlay').textContent='⏸';$('npPlay').textContent='⏸'}
+  try{await audio.play();$('pbPlay').textContent='⏸';$('npPlay').textContent='⏸';recordPlay(t.id)}
   catch(e){$('pbPlay').textContent='▶';$('npPlay').textContent='▶';setStatus('پخش','مرورگر پخش را مسدود کرد؛ دوباره بزن.','error')}
 }
+async function recordPlay(trackId){
+  if(!TOKEN||!trackId)return;
+  try{await api('/api/v1/plays/'+trackId,{method:'POST'})}catch(_){}
+}
+
 
 function highlightPlaying(){
   const tid=QUEUE[Q_INDEX]?.id;
@@ -1086,6 +1152,12 @@ audio.addEventListener('timeupdate',()=>{
   }
 });
 audio.addEventListener('ended',()=>{
+  if(typeof SLEEP_MODE!=='undefined' && SLEEP_MODE==='end'){
+    $('pbPlay').textContent='▶';$('npPlay').textContent='▶';
+    setStatus('Sleep','پایان ترک — خواب.','ok');
+    if(typeof clearSleepTimer==='function')clearSleepTimer();
+    return;
+  }
   const i=nextIndex();
   if(i>=0){Q_INDEX=i;playCurrent()}
   else{$('pbPlay').textContent='▶';$('npPlay').textContent='▶'}
@@ -1144,6 +1216,19 @@ $('catalogSearch')?.addEventListener('input',()=>renderCatalogInto($('catalogPag
 
 document.querySelectorAll('[data-go="tracks"]').forEach(b=>b.addEventListener('click',()=>refreshTracks()));
 document.querySelectorAll('[data-go="likes"]').forEach(b=>b.addEventListener('click',()=>refreshLikes()));
+
+$('tracksSort')?.addEventListener('change',refreshTracks);
+$('tracksOrder')?.addEventListener('change',refreshTracks);
+$('shuffleTracksBtn')?.addEventListener('click',()=>playShuffled(ALL_TRACKS));
+$('shuffleLikesBtn')?.addEventListener('click',()=>playShuffled(LIKES));
+$('createPlaylistBtn')?.addEventListener('click',createPlaylist);
+$('refreshPlaylistsBtn')?.addEventListener('click',refreshPlaylists);
+document.querySelectorAll('[data-go="playlists"]').forEach(b=>b.addEventListener('click',()=>refreshPlaylists()));
+$('playPlaylistBtn')?.addEventListener('click',()=>{if(PLAYLIST_TRACKS.length)playFromTrackList(PLAYLIST_TRACKS,0)});
+$('shufflePlaylistBtn')?.addEventListener('click',()=>playShuffled(PLAYLIST_TRACKS));
+$('npSleep')?.addEventListener('change',e=>armSleep(e.target.value));
+$('addToPlaylistBtn')?.addEventListener('click',addCurrentToPlaylist);
+
 $('refreshTracksBtn')?.addEventListener('click',refreshTracks);
 $('refreshLikesBtn')?.addEventListener('click',refreshLikes);
 $('playAllTracksBtn')?.addEventListener('click',()=>{if(ALL_TRACKS.length)playFromTrackList(ALL_TRACKS,0)});
@@ -1172,6 +1257,109 @@ $('globalSearch').addEventListener('input',renderGlobal);
   });
 })();
 
+
+let PLAYLISTS=[];let CURRENT_PLAYLIST_ID=null;let PLAYLIST_TRACKS=[];
+let SLEEP_MODE=null; // null | 'end' | timestamp ms
+let sleepTimerHandle=null;
+
+function clearSleepTimer(){
+  SLEEP_MODE=null;
+  if(sleepTimerHandle){clearTimeout(sleepTimerHandle);sleepTimerHandle=null}
+  const sel=$('npSleep');if(sel)sel.value='0';
+}
+function armSleep(val){
+  if(sleepTimerHandle){clearTimeout(sleepTimerHandle);sleepTimerHandle=null}
+  if(!val||val==='0'){SLEEP_MODE=null;setStatus('Sleep','خاموش','info');return}
+  if(val==='end'){SLEEP_MODE='end';setStatus('Sleep','بعد از پایان این ترک','ok');return}
+  const mins=parseInt(val,10);if(!mins)return;
+  SLEEP_MODE=Date.now()+mins*60*1000;
+  sleepTimerHandle=setTimeout(()=>{
+    try{audio.pause()}catch(_){}
+    $('pbPlay').textContent='▶';$('npPlay').textContent='▶';
+    setStatus('Sleep','زمان خواب تمام شد.','ok');
+    clearSleepTimer();
+  }, mins*60*1000);
+  setStatus('Sleep',mins+' دقیقه','ok');
+}
+
+async function refreshPlaylists(){
+  if(!TOKEN)return;
+  try{
+    const d=await api('/api/v1/playlists');
+    PLAYLISTS=d.items||[];
+    renderPlaylists();
+  }catch(e){
+    const box=$('playlistsList');if(box)box.replaceChildren(empty('خطا: '+e.message));
+  }
+}
+function renderPlaylists(){
+  const box=$('playlistsList');if(!box)return;box.replaceChildren();
+  if(!PLAYLISTS.length){box.append(empty('پلی‌لیستی نیست.'));return}
+  PLAYLISTS.forEach(pl=>{
+    const row=document.createElement('div');row.className='card';
+    row.innerHTML='<b>'+escapeHtml(pl.name)+'</b><small>'+(pl.is_system?'مود آماده':'شخصی')+' · '+fmt(pl.track_count||0)+' ترک</small>';
+    row.addEventListener('click',()=>openPlaylist(pl.id));
+    if(!pl.is_system){
+      const del=document.createElement('button');del.className='miniBtn';del.textContent='حذف';del.style.marginTop='6px';
+      del.addEventListener('click',async e=>{e.stopPropagation();if(!confirm('حذف پلی‌لیست؟'))return;
+        try{await api('/api/v1/playlists/'+pl.id,{method:'DELETE'});refreshPlaylists()}catch(err){setStatus('حذف',err.message,'error')}
+      });
+      row.append(del);
+    }
+    box.append(row);
+  });
+}
+function escapeHtml(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+
+async function openPlaylist(id){
+  CURRENT_PLAYLIST_ID=id;
+  go('playlistDetail');
+  try{
+    const d=await api('/api/v1/playlists/'+id+'/tracks');
+    PLAYLIST_TRACKS=d.items||[];
+    $('playlistTitle').textContent=d.playlist?.name||'پلی‌لیست';
+    $('playlistMeta').textContent=fmt(PLAYLIST_TRACKS.length)+' ترک';
+    const box=$('playlistTracks');box.replaceChildren();
+    if(!PLAYLIST_TRACKS.length){box.append(empty('خالی است. از روی ترک «＋ پلی‌لیست» را بزن.'));return}
+    PLAYLIST_TRACKS.forEach((t,i)=>box.append(makeTrackRow(t,i,PLAYLIST_TRACKS)));
+  }catch(e){setStatus('پلی‌لیست',e.message,'error')}
+}
+
+async function createPlaylist(){
+  const name=($('newPlaylistName')?.value||'').trim();
+  if(!name){setStatus('پلی‌لیست','نام لازم است.','error');return}
+  try{
+    await api('/api/v1/playlists',{method:'POST',body:JSON.stringify({name})});
+    $('newPlaylistName').value='';
+    setStatus('پلی‌لیست','ساخته شد.','ok');
+    refreshPlaylists();
+  }catch(e){setStatus('پلی‌لیست',e.message,'error')}
+}
+
+async function addCurrentToPlaylist(){
+  const t=QUEUE[Q_INDEX];
+  if(!t){setStatus('پلی‌لیست','اول یک آهنگ پخش کن.','error');return}
+  if(!PLAYLISTS.length)await refreshPlaylists();
+  if(!PLAYLISTS.length){setStatus('پلی‌لیست','اول یک پلی‌لیست بساز.','error');return}
+  const names=PLAYLISTS.map((p,i)=>(i+1)+'. '+p.name+(p.is_system?' (مود)':'')).join('\\n');
+  const pick=prompt('شماره پلی‌لیست:\\n'+names);
+  const idx=parseInt(pick,10)-1;
+  if(!(idx>=0&&idx<PLAYLISTS.length))return;
+  try{
+    await api('/api/v1/playlists/'+PLAYLISTS[idx].id+'/tracks/'+t.id,{method:'POST'});
+    setStatus('پلی‌لیست','به «'+PLAYLISTS[idx].name+'» اضافه شد.','ok');
+  }catch(e){setStatus('پلی‌لیست',e.message,'error')}
+}
+
+async function refreshStatsSummary(){
+  if(!TOKEN)return;
+  try{
+    const d=await api('/api/v1/stats/summary');
+    if($('statPlays'))$('statPlays').textContent=fmt(d.total_plays||0);
+  }catch(_){}
+}
+
+
 async function refreshAll(){
   await Promise.all([
     refreshDashboard().catch(e=>{throw e}),
@@ -1179,6 +1367,8 @@ async function refreshAll(){
     refreshCatalog().catch(()=>{}),
     refreshTracks().catch(()=>{}),
     refreshLikes().catch(()=>{}),
+    refreshPlaylists().catch(()=>{}),
+    refreshStatsSummary().catch(()=>{}),
   ]);
 }
 (async()=>{
