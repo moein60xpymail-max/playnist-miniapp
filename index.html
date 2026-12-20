@@ -665,9 +665,10 @@ function renderArtists(){
     const c=document.createElement('article');c.className='card';
     const top=document.createElement('div');top.className='cardtop';
     const cover=document.createElement('div');cover.className='cover';cover.textContent='♬';
+    if(x.cover_session_id)setCoverEl(cover,x.cover_session_id);
     const meta=document.createElement('div');meta.className='meta';
     const b=document.createElement('b');b.textContent=x.name;
-    const s=document.createElement('small');s.textContent=fmt(x.albums)+' آلبوم · '+fmt(x.tracks)+' آهنگ';
+    const s=document.createElement('small');s.textContent=fmt(x.albums||0)+' آلبوم · '+fmt(x.singles||0)+' سینگل · '+fmt(x.tracks||0)+' آهنگ'+(x.collabs?(' · '+fmt(x.collabs)+' همکاری'):'');
     meta.append(b,s);top.append(cover,meta);c.append(top);
     c.addEventListener('click',()=>openArtist(x.name));
     box.append(c);
@@ -801,7 +802,10 @@ async function openArtist(name){
       (st.album_count||0)+' آلبوم · '+(st.single_count||0)+' سینگل · '+(st.collab_count||0)+' همکاری · '+(st.track_count||0)+' ترک';
     renderArtistTab('albums');
     go('artistDetail');
-  }catch(e){setStatus('آرتیست',e.message,'error')}
+  }catch(e){
+    const m=String(e.message||'');
+    setStatus('آرتیست', m.includes('برقرار نشد') ? 'API در دسترس نیست یا نسخه قدیمی است (v0.5.2 لازم).' : m, 'error');
+  }
 }
 function renderArtistTab(tab){
   const d=window._artistDetail;if(!d)return;
@@ -1007,7 +1011,18 @@ function updateNowPlayingUI(){
   const t=QUEUE[Q_INDEX];
   if(!t)return;
   $('npTitle').textContent=t.title;
-  $('npArtist').textContent=t.artist+(t.album?' · '+t.album:'');
+  const artistLine=(t.artist||'')+(t.album?' · '+t.album:'');
+  const npA=$('npArtist');
+  if(npA){
+    npA.textContent=artistLine;
+    npA.style.cursor=t.artist?'pointer':'default';
+    npA.dataset.artist=t.artist||'';
+  }
+  const pbA=$('pbArtist');
+  if(pbA){
+    pbA.style.cursor=t.artist?'pointer':'default';
+    pbA.dataset.artist=t.artist||'';
+  }
   setTrackArt($('npArt'), t.id, t.sessionId, !!t.has_thumb, 'player');
   $('npPlay').textContent=audio.paused?'▶':'⏸';
   $('npShuffle').classList.toggle('active-mode',SHUFFLE);
@@ -1257,6 +1272,24 @@ $('shufflePlaylistBtn')?.addEventListener('click',()=>playShuffled(PLAYLIST_TRAC
 $('npSleep')?.addEventListener('change',e=>armSleep(e.target.value));
 $('addToPlaylistBtn')?.addEventListener('click',addCurrentToPlaylist);
 
+$('npArtist')?.addEventListener('click',()=>{
+  const a=$('npArtist')?.dataset?.artist||'';
+  if(!a)return;
+  // if multi-artist, open first name; user can browse collabs
+  const first=(typeof _splitClient==='function'?_splitClient(a):a.split(/[,،&]/)[0].trim());
+  if(first)openArtist(first);
+});
+$('pbArtist')?.addEventListener('click',()=>{
+  const a=$('pbArtist')?.dataset?.artist||(QUEUE[Q_INDEX]&&QUEUE[Q_INDEX].artist)||'';
+  if(!a)return;
+  const first=a.split(/[,،&]/)[0].trim();
+  if(first)openArtist(first);
+});
+function _splitClient(s){
+  return String(s||'').split(/\s*(?:,|،|&|×)\s*/)[0].trim();
+}
+
+
 $('playlistPickerClose')?.addEventListener('click',closePlaylistPicker);
 $('playlistPickerBg')?.addEventListener('click',closePlaylistPicker);
 
@@ -1428,7 +1461,9 @@ async function refreshAll(){
     refreshTracks(),
     refreshLikes(),
     refreshPlaylists(),
+    refreshCatalogArtists(),
     refreshStatsSummary(),
+    refreshCatalogArtists(),
   ]);
   const dash=results[0];
   if(dash.status==='rejected') throw dash.reason;
