@@ -433,6 +433,7 @@ let API=localStorage.getItem('playnist_api_url')||'https://playnist-api.onrender
 let TOKEN=localStorage.getItem('playnist_access_token')||'';
 let ARCHIVES=[];let ARTISTS=[];let ARTIST_LETTER='';
 let CATALOG=[];let CURRENT_ALBUM=null;let QUEUE=[];let Q_INDEX=-1;
+let ALL_TRACKS=[];let TRACK_ARTIST_FILTER='';let LIKES=[];
 let LAST_PAGE='home';
 let SHUFFLE=false;let REPEAT=0; // 0 off, 1 all, 2 one
 const audio=new Audio();audio.preload='metadata';
@@ -1420,15 +1421,17 @@ async function refreshStatsSummary(){
 
 
 async function refreshAll(){
-  await Promise.all([
-    refreshDashboard().catch(e=>{throw e}),
-    refreshArchives().catch(()=>{}),
-    refreshCatalog().catch(()=>{}),
-    refreshTracks().catch(()=>{}),
-    refreshLikes().catch(()=>{}),
-    refreshPlaylists().catch(()=>{}),
-    refreshStatsSummary().catch(()=>{}),
+  const results=await Promise.allSettled([
+    refreshDashboard(),
+    refreshArchives(),
+    refreshCatalog(),
+    refreshTracks(),
+    refreshLikes(),
+    refreshPlaylists(),
+    refreshStatsSummary(),
   ]);
+  const dash=results[0];
+  if(dash.status==='rejected') throw dash.reason;
 }
 (async()=>{
   if(TOKEN){
