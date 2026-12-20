@@ -1,8 +1,5 @@
-# Playnist Mini App v0.7.0 — Phase 1
+# Playnist Mini App v0.7.2
 
-- Tracks: search, sort, order, global shuffle, artist filter shuffle
-- Likes: shuffle
-- Playlists page: mood + personal, create/delete, detail play/shuffle
-- Add current track to playlist from Now Playing
-- Sleep timer (end of track / 15–60 min)
-- Play count recording + home total plays
+- Add-to-playlist: bottom sheet UI (no broken prompt / raw \\n)
+- Phase 2 artist tabs + multi-artist retained
+- Playlist labels spaced + delete for all

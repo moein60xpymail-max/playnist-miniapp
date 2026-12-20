@@ -146,6 +146,18 @@ button:active,.miniBtn:active,.primary:active,.playico:active,.nav button:active
 .np-ctrls #npShuffle.active-mode{background:#7c4dff33;border-color:#9b7bff;color:#cbb6ff}
 .np-ctrls #npShuffle.active-mode::before{content:"⇄";color:#e4d4ff;transform:rotate(90deg) scale(1.1)}
 .np-ctrls #npShuffle.pop::before{animation:btnPop .25s ease}
+
+.sheet{position:fixed;inset:0;z-index:80;display:flex;align-items:flex-end;justify-content:center}
+.sheet.hidden{display:none}
+.sheet-backdrop{position:absolute;inset:0;background:#000a}
+.sheet-panel{position:relative;width:100%;max-width:520px;max-height:70vh;overflow:auto;background:var(--panel);border-radius:18px 18px 0 0;padding:14px 14px 24px;border:1px solid var(--line);box-shadow:0 -8px 40px #0008}
+.sheet-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.sheet-sub{color:var(--muted);font-size:12px;margin:0 0 10px}
+.pick-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--panel2);margin-bottom:8px;cursor:pointer}
+.pick-row b{font-size:14px}
+.pick-row small{color:var(--muted);font-size:11px}
+.pick-row:active{transform:scale(.98)}
+
 </style>
 </head>
 <body>
@@ -201,7 +213,14 @@ button:active,.miniBtn:active,.primary:active,.playico:active,.nav button:active
 
 <section id="artistDetail" class="page">
 <div class="back-row"><button class="miniBtn" data-back="artists">← بازگشت</button></div>
-<div class="hello"><h1 id="artistDetailTitle">آرتیست</h1><p id="artistDetailSub">آلبوم‌های کاتالوگ</p></div>
+<div class="hello"><h1 id="artistDetailTitle">آرتیست</h1><p id="artistDetailSub">آلبوم‌ها، سینگل‌ها، همکاری‌ها</p></div>
+<div class="toolbar" style="flex-wrap:wrap;gap:6px">
+<button class="miniBtn" id="artistTabAlbums">آلبوم‌ها</button>
+<button class="miniBtn" id="artistTabSingles">تک‌آهنگ‌ها</button>
+<button class="miniBtn" id="artistTabCollabs">همکاری‌ها</button>
+<button class="miniBtn" id="artistTabTracks">همه ترک‌ها</button>
+<button class="miniBtn" id="artistShuffleAll">شافل</button>
+</div>
 <div id="artistAlbumList" class="list"></div>
 </section>
 
@@ -774,45 +793,44 @@ $('playAllBtn').addEventListener('click',()=>{if(CURRENT_ALBUM)playFromAlbum(CUR
 async function openArtist(name){
   try{
     const d=await api('/api/v1/artists/'+encodeURIComponent(name));
+    window._artistDetail=d;
     $('artistDetailTitle').textContent=d.artist;
-    $('artistDetailSub').textContent=d.album_count+' آلبوم در کاتالوگ';
-    const box=$('artistAlbumList');box.replaceChildren();
-    if(!d.albums.length){box.append(empty('آلبومی نیست.'));go('artistDetail');return}
-    d.albums.forEach(x=>{
+    const st=d.stats||{};
+    $('artistDetailSub').textContent=
+      (st.album_count||0)+' آلبوم · '+(st.single_count||0)+' سینگل · '+(st.collab_count||0)+' همکاری · '+(st.track_count||0)+' ترک';
+    renderArtistTab('albums');
+    go('artistDetail');
+  }catch(e){setStatus('آرتیست',e.message,'error')}
+}
+function renderArtistTab(tab){
+  const d=window._artistDetail;if(!d)return;
+  const box=$('artistAlbumList');if(!box)return;box.replaceChildren();
+  const mkSessionCards=(list)=>{
+    if(!list.length){box.append(empty('موردی نیست.'));return}
+    list.forEach(x=>{
       const c=document.createElement('article');c.className='card';
       const head=document.createElement('div');head.className='cardtop';
       const cover=document.createElement('div');cover.className='cover';cover.textContent='♫';
       if(x.has_cover)setCoverEl(cover,x.id);
       const meta=document.createElement('div');meta.className='meta';
-      const b=document.createElement('b');b.textContent=x.album;
-      const sm=document.createElement('small');sm.textContent=x.track_count+' ترک';
+      const b=document.createElement('b');b.textContent=x.album||'بدون نام';
+      const sm=document.createElement('small');
+      sm.textContent=(x.artists&&x.artists.length?x.artists.join(' · '):x.artist)+' · '+fmt(x.track_count||0)+' ترک'+(x.mode==='single'?' · سینگل':'');
       meta.append(b,sm);head.append(cover,meta);c.append(head);
       c.addEventListener('click',()=>openAlbum(x.id));
       box.append(c);
     });
-    go('artistDetail');
-  }catch(e){
-    const albums=CATALOG.filter(x=>x.artist===name);
-    $('artistDetailTitle').textContent=name;
-    $('artistDetailSub').textContent=albums.length+' آلبوم';
-    const box=$('artistAlbumList');box.replaceChildren();
-    if(!albums.length)box.append(empty('آلبومی در کاتالوگ نیست.'));
-    else albums.forEach(x=>{const c=document.createElement('article');c.className='card';const b=document.createElement('b');b.textContent=x.album;c.append(b);c.addEventListener('click',()=>openAlbum(x.id));box.append(c)});
-    go('artistDetail');
+  };
+  if(tab==='albums')mkSessionCards(d.albums||[]);
+  else if(tab==='singles')mkSessionCards(d.singles||[]);
+  else if(tab==='collabs')mkSessionCards(d.collabs||[]);
+  else if(tab==='tracks'){
+    const tracks=d.tracks||[];
+    if(!tracks.length){box.append(empty('ترکی نیست.'));return}
+    tracks.forEach((t,i)=>box.append(makeTrackRow(t,i,tracks)));
   }
 }
 
-
-let ALL_TRACKS=[];let TRACK_ARTIST_FILTER='';let LIKES=[];
-
-function setHeartUI(btn, on){
-  if(!btn)return;
-  btn.classList.toggle('on', !!on);
-  btn.classList.remove('pop');
-  void btn.offsetWidth;
-  btn.classList.add('pop');
-  setTimeout(()=>btn.classList.remove('pop'),300);
-}
 
 async function toggleLike(trackId, btn){
   if(!TOKEN||!trackId)return;
@@ -1179,7 +1197,7 @@ async function refreshImportSession(){
     }
     const x=d.session;box.replaceChildren();
     const b=document.createElement('b');b.textContent='نشست فعال #'+x.id;
-    const info=document.createElement('span');info.textContent=x.artist+' — '+x.album+' | کاور: '+(d.cover_received?'دریافت شد':'در انتظار')+' | ترک‌ها: '+d.tracks.length;
+    const info=document.createElement('span');info.textContent=x.artist+' — '+x.album+' · حالت: '+(x.mode||'album')+' · کاور: '+(d.cover_received?'✓ دریافت شد':'در انتظار')+' · ترک‌ها: '+d.tracks.length+(d.tracks.length?' آماده':'');
     box.append(b,info);
     d.tracks.forEach(t=>{const line=document.createElement('div');line.textContent=t.track_order+'. '+(t.title||t.file_name||'بدون عنوان')+(t.duration?' ('+fmtTime(t.duration)+')':'');box.append(line)});
     done.dataset.session=x.id;done.classList.toggle('hidden',d.tracks.length<1);
@@ -1217,6 +1235,15 @@ $('catalogSearch')?.addEventListener('input',()=>renderCatalogInto($('catalogPag
 document.querySelectorAll('[data-go="tracks"]').forEach(b=>b.addEventListener('click',()=>refreshTracks()));
 document.querySelectorAll('[data-go="likes"]').forEach(b=>b.addEventListener('click',()=>refreshLikes()));
 
+
+$('artistTabAlbums')?.addEventListener('click',()=>renderArtistTab('albums'));
+$('artistTabSingles')?.addEventListener('click',()=>renderArtistTab('singles'));
+$('artistTabCollabs')?.addEventListener('click',()=>renderArtistTab('collabs'));
+$('artistTabTracks')?.addEventListener('click',()=>renderArtistTab('tracks'));
+$('artistShuffleAll')?.addEventListener('click',()=>{
+  const d=window._artistDetail;if(d&&d.tracks&&d.tracks.length)playShuffled(d.tracks);
+});
+
 $('tracksSort')?.addEventListener('change',refreshTracks);
 $('tracksOrder')?.addEventListener('change',refreshTracks);
 $('shuffleTracksBtn')?.addEventListener('click',()=>playShuffled(ALL_TRACKS));
@@ -1228,6 +1255,10 @@ $('playPlaylistBtn')?.addEventListener('click',()=>{if(PLAYLIST_TRACKS.length)pl
 $('shufflePlaylistBtn')?.addEventListener('click',()=>playShuffled(PLAYLIST_TRACKS));
 $('npSleep')?.addEventListener('change',e=>armSleep(e.target.value));
 $('addToPlaylistBtn')?.addEventListener('click',addCurrentToPlaylist);
+
+$('playlistPickerClose')?.addEventListener('click',closePlaylistPicker);
+$('playlistPickerBg')?.addEventListener('click',closePlaylistPicker);
+
 
 $('refreshTracksBtn')?.addEventListener('click',refreshTracks);
 $('refreshLikesBtn')?.addEventListener('click',refreshLikes);
@@ -1297,15 +1328,17 @@ function renderPlaylists(){
   if(!PLAYLISTS.length){box.append(empty('پلی‌لیستی نیست.'));return}
   PLAYLISTS.forEach(pl=>{
     const row=document.createElement('div');row.className='card';
-    row.innerHTML='<b>'+escapeHtml(pl.name)+'</b><small>'+(pl.is_system?'مود آماده':'شخصی')+' · '+fmt(pl.track_count||0)+' ترک</small>';
+    const kindLabel = pl.is_system ? 'مود آماده' : 'شخصی';
+    row.innerHTML='<b>'+escapeHtml(pl.name)+'</b><small>'+kindLabel+' · '+fmt(pl.track_count||0)+' ترک</small>';
     row.addEventListener('click',()=>openPlaylist(pl.id));
-    if(!pl.is_system){
-      const del=document.createElement('button');del.className='miniBtn';del.textContent='حذف';del.style.marginTop='6px';
-      del.addEventListener('click',async e=>{e.stopPropagation();if(!confirm('حذف پلی‌لیست؟'))return;
-        try{await api('/api/v1/playlists/'+pl.id,{method:'DELETE'});refreshPlaylists()}catch(err){setStatus('حذف',err.message,'error')}
-      });
-      row.append(del);
-    }
+    const del=document.createElement('button');del.className='miniBtn';del.textContent='حذف';del.style.marginTop='6px';
+    del.addEventListener('click',async e=>{
+      e.stopPropagation();
+      const msg = pl.is_system ? ('حذف «'+pl.name+'»؟ (مود آماده بعداً دوباره ساخته می‌شود)') : 'حذف پلی‌لیست؟';
+      if(!confirm(msg))return;
+      try{await api('/api/v1/playlists/'+pl.id,{method:'DELETE'});refreshPlaylists()}catch(err){setStatus('حذف',err.message,'error')}
+    });
+    row.append(del);
     box.append(row);
   });
 }
@@ -1340,16 +1373,42 @@ async function addCurrentToPlaylist(){
   const t=QUEUE[Q_INDEX];
   if(!t){setStatus('پلی‌لیست','اول یک آهنگ پخش کن.','error');return}
   if(!PLAYLISTS.length)await refreshPlaylists();
-  if(!PLAYLISTS.length){setStatus('پلی‌لیست','اول یک پلی‌لیست بساز.','error');return}
-  const names=PLAYLISTS.map((p,i)=>(i+1)+'. '+p.name+(p.is_system?' (مود)':'')).join('\\n');
-  const pick=prompt('شماره پلی‌لیست:\\n'+names);
-  const idx=parseInt(pick,10)-1;
-  if(!(idx>=0&&idx<PLAYLISTS.length))return;
-  try{
-    await api('/api/v1/playlists/'+PLAYLISTS[idx].id+'/tracks/'+t.id,{method:'POST'});
-    setStatus('پلی‌لیست','به «'+PLAYLISTS[idx].name+'» اضافه شد.','ok');
-  }catch(e){setStatus('پلی‌لیست',e.message,'error')}
+  if(!PLAYLISTS.length){setStatus('پلی‌لیست','اول یک پلی‌لیست بساز یا از تب پلی‌لیست بساز.','error');return}
+  openPlaylistPicker(t);
 }
+function openPlaylistPicker(track){
+  const sheet=$('playlistPicker');
+  if(!sheet)return;
+  $('playlistPickerTrack').textContent=(track.title||'ترک')+' — '+(track.artist||'');
+  const box=$('playlistPickerList');box.replaceChildren();
+  PLAYLISTS.forEach(pl=>{
+    const row=document.createElement('div');row.className='pick-row';
+    const left=document.createElement('div');
+    const b=document.createElement('b');b.textContent=pl.name;
+    const sm=document.createElement('small');sm.textContent=(pl.is_system?'مود آماده':'شخصی')+' · '+fmt(pl.track_count||0)+' ترک';
+    left.append(b,document.createElement('br'),sm);
+    const go=document.createElement('span');go.textContent='＋';go.style.color='var(--purple)';go.style.fontSize='18px';
+    row.append(left,go);
+    row.addEventListener('click',async()=>{
+      try{
+        await api('/api/v1/playlists/'+pl.id+'/tracks/'+track.id,{method:'POST'});
+        setStatus('پلی‌لیست','به «'+pl.name+'» اضافه شد.','ok');
+        closePlaylistPicker();
+        refreshPlaylists();
+      }catch(e){setStatus('پلی‌لیست',e.message,'error')}
+    });
+    box.append(row);
+  });
+  sheet.classList.remove('hidden');
+  sheet.setAttribute('aria-hidden','false');
+}
+function closePlaylistPicker(){
+  const sheet=$('playlistPicker');
+  if(!sheet)return;
+  sheet.classList.add('hidden');
+  sheet.setAttribute('aria-hidden','true');
+}
+
 
 async function refreshStatsSummary(){
   if(!TOKEN)return;
@@ -1387,5 +1446,18 @@ async function refreshAll(){
   }else setStatus('ورود لازم','آدرس API و کد بات را وارد کن.');
 })();
 </script>
+
+<div id="playlistPicker" class="sheet hidden" aria-hidden="true">
+  <div class="sheet-backdrop" id="playlistPickerBg"></div>
+  <div class="sheet-panel">
+    <div class="sheet-head">
+      <b>افزودن به پلی‌لیست</b>
+      <button type="button" class="miniBtn" id="playlistPickerClose">بستن</button>
+    </div>
+    <p class="sheet-sub" id="playlistPickerTrack">—</p>
+    <div id="playlistPickerList" class="list"></div>
+  </div>
+</div>
+
 </body>
 </html>
