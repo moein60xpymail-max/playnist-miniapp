@@ -1,5 +1,5 @@
-# Playnist Mini App v0.7.7
+# Playnist Mini App v0.7.8
 
-- No pre-made mood playlists; clearer playlist name layout
-- Track row: ✕ delete from archive
-- «حذف تکراری» on all-tracks page
+- Fix horizontal overflow / compact track rows and chips
+- All-tracks soft-dedupe: show Ashk once; album archives unchanged
+- Per-track ✕ only deletes that catalog row; prefer soft-dedupe for collabs

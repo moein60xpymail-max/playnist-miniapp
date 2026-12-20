@@ -158,6 +158,23 @@ button:active,.miniBtn:active,.primary:active,.playico:active,.nav button:active
 .pick-row small{color:var(--muted);font-size:11px}
 .pick-row:active{transform:scale(.98)}
 
+
+html,body{overflow-x:hidden;max-width:100vw}
+.page,.list,.toolbar,.chiprow{max-width:100%;overflow-x:hidden}
+.chiprow{display:flex;flex-wrap:wrap;gap:6px;padding:4px 0 8px}
+.artist-chip{font-size:11px;padding:5px 10px;white-space:nowrap}
+.track-row{display:grid;grid-template-columns:40px 1fr auto auto auto auto;align-items:center;gap:6px;padding:8px 6px;max-width:100%;box-sizing:border-box}
+.track-row .tcover{width:40px;height:40px;border-radius:8px;overflow:hidden;flex:none}
+.track-row .tcover img{width:100%;height:100%;object-fit:cover}
+.track-row .tmeta{min-width:0;overflow:hidden}
+.track-row .tmeta b,.track-row .tmeta small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.track-row .tdur{font-size:11px;color:var(--muted);min-width:36px;text-align:center}
+.track-row .heart,.track-row .playico{width:34px;height:34px;padding:0;flex:none;font-size:13px}
+.toolbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.toolbar .field, .toolbar select{max-width:100%;min-width:0}
+.toolbar .miniBtn{font-size:12px;padding:6px 10px}
+#playerBar, .player-bar, #pb{max-width:100vw;overflow:hidden}
+
 </style>
 </head>
 <body>
@@ -294,7 +311,7 @@ button:active,.miniBtn:active,.primary:active,.playico:active,.nav button:active
 </select>
 <button class="miniBtn" id="shuffleTracksBtn">شافل</button>
 <button class="miniBtn" id="playAllTracksBtn">▶ پخش</button>
-<button class="miniBtn" id="dedupeTracksBtn">حذف تکراری</button>
+<button class="miniBtn" id="dedupeTracksBtn">فقط یکتا</button>
 <button class="miniBtn" id="refreshTracksBtn">تازه‌سازی</button>
 </div>
 <div class="chiprow" id="artistChips"></div>
@@ -944,6 +961,23 @@ function playFromTrackList(list,index){
   playCurrent();
 }
 
+
+function softDedupeTracks(items){
+  // Show one row per title+duration (+ similar artist set); keep first occurrence
+  const seen=new Map();
+  const out=[];
+  for(const t of (items||[])){
+    const title=String(t.title||t.file_name||'').trim().toLowerCase();
+    const dur=Number(t.duration||0);
+    const key=title+'|'+dur;
+    if(!title){out.push(t);continue}
+    if(seen.has(key)) continue;
+    seen.set(key,true);
+    out.push(t);
+  }
+  return out;
+}
+
 async function refreshTracks(){
   if(!TOKEN)return;
   try{
@@ -958,7 +992,7 @@ async function refreshTracks(){
     params.push('order='+encodeURIComponent(order));
     if(params.length)path+='?'+params.join('&');
     const d=await api(path);
-    ALL_TRACKS=d.items||[];
+    ALL_TRACKS=softDedupeTracks(d.items||[]);
     renderArtistChips();
     renderTracksList();
   }catch(e){
@@ -1001,7 +1035,7 @@ function renderArtistChips(){
 
 function renderTracksList(){
   const box=$('tracksList');if(!box)return;box.replaceChildren();
-  $('tracksResult').textContent=fmt(ALL_TRACKS.length)+' آهنگ'+(TRACK_ARTIST_FILTER?' · '+TRACK_ARTIST_FILTER:'');
+  $('tracksResult').textContent=fmt(ALL_TRACKS.length)+' آهنگ (بدون تکرار)'+(TRACK_ARTIST_FILTER?' · '+TRACK_ARTIST_FILTER:'');
   if(!ALL_TRACKS.length){box.append(empty('آهنگی پیدا نشد.'));return}
   ALL_TRACKS.forEach((t,i)=>box.append(makeTrackRow(t,i,ALL_TRACKS)));
   highlightPlaying();
@@ -1341,14 +1375,7 @@ $('playlistPickerBg')?.addEventListener('click',closePlaylistPicker);
 
 $('refreshTracksBtn')?.addEventListener('click',refreshTracks);
 
-$('dedupeTracksBtn')?.addEventListener('click',async()=>{
-  if(!confirm('ترک‌های تکراری (همان عنوان و مدت) حذف شوند و یکی بماند؟'))return;
-  try{
-    const d=await api('/api/v1/tracks/dedupe',{method:'POST'});
-    setStatus('تکراری', (d.deleted||0)+' مورد حذف شد.','ok');
-    await refreshTracks();
-  }catch(e){setStatus('تکراری',e.message,'error')}
-});
+$('dedupeTracksBtn')?.addEventListener('click',()=>{refreshTracks();setStatus('فهرست','تکراری‌ها در این صفحه مخفی‌اند؛ آرشیوها دست نخورده.','ok');});
 
 $('refreshLikesBtn')?.addEventListener('click',refreshLikes);
 $('playAllTracksBtn')?.addEventListener('click',()=>{if(ALL_TRACKS.length)playFromTrackList(ALL_TRACKS,0)});
