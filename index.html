@@ -77,6 +77,8 @@ textarea.field{min-height:90px;resize:vertical}
 .track-row .tmeta b{display:block;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .track-row .tmeta small{color:var(--muted);font-size:10px}
 .track-row .tdur{color:var(--muted);font-size:10px;flex:none}
+.track-row .size-warning{display:inline-flex;align-items:center;gap:3px;margin-top:3px;padding:2px 6px;border-radius:6px;background:#d9770620;color:#e59a32;font-size:9px;font-weight:700;white-space:nowrap}
+.track-row .playico.blocked{background:#d9770620;color:#e59a32;cursor:not-allowed;opacity:1}
 .track-row .playico{width:28px;height:28px;border-radius:50%;background:var(--purple);color:#fff;display:grid;place-items:center;font-size:11px;flex:none;border:0}
 .heart{width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:var(--panel2);color:#6a6078;font-size:15px;flex:none;display:grid;place-items:center;cursor:pointer;transition:transform .15s,color .15s,background .15s,border-color .15s}
 .heart.on{color:#fff;background:#e23d6a;border-color:#e23d6a;box-shadow:0 0 0 3px #e23d6a33}
@@ -823,7 +825,7 @@ async function openAlbum(sessionId){
     const box=$('trackList');box.replaceChildren();
     const albumList=d.tracks.map(t=>({
       id:t.id,title:t.title,file_name:t.file_name,performer:t.performer,artist:d.album.artist,
-      album:d.album.album,duration:t.duration,session_id:d.album.id,has_cover:d.has_cover,has_thumb:!!t.has_thumb,liked:!!t.liked,track_order:t.track_order
+      album:d.album.album,duration:t.duration,file_size:t.file_size,session_id:d.album.id,has_cover:d.has_cover,has_thumb:!!t.has_thumb,liked:!!t.liked,track_order:t.track_order
     }));
     albumList.forEach((t,i)=>box.append(makeTrackRow(t,i,albumList)));
     go('album');
@@ -912,6 +914,20 @@ async function toggleLike(trackId, btn){
   }
 }
 
+const PLAYNIST_MAX_FILE_BYTES = 20 * 1024 * 1024;
+function isOversizeTrack(t){
+  return Number(t?.file_size || 0) > PLAYNIST_MAX_FILE_BYTES;
+}
+function formatFileSize(bytes){
+  const n=Number(bytes||0);
+  return n>=1024*1024 ? (n/(1024*1024)).toFixed(1)+' MB' : Math.round(n/1024)+' KB';
+}
+function warnOversizeTrack(t){
+  const size=formatFileSize(t?.file_size);
+  setStatus('حجم فایل بیش از حد مجاز است',
+    'حجم این آهنگ '+size+' است و به‌دلیل محدودیت فعلی تلگرام (۲۰ مگابایت) قابل پخش نیست. ابتدا آن را فشرده کن و دوباره به آرشیو اضافه کن.',
+    'error');
+}
 function makeTrackRow(t, indexInList, listRef){
   const row=document.createElement('div');row.className='track-row';row.dataset.trackId=t.id;
   const art=document.createElement('div');art.className='tcover';art.textContent='♫';
@@ -921,12 +937,19 @@ function makeTrackRow(t, indexInList, listRef){
   const tb=document.createElement('b');tb.textContent=t.title||t.file_name||('ترک '+(indexInList+1));
   const ts=document.createElement('small');ts.textContent=(t.performer||t.artist||'')+(t.album?' · '+t.album:'');
   tm.append(tb,ts);
+  const tooLarge=isOversizeTrack(t);
+  if(tooLarge){
+    const warning=document.createElement('span');warning.className='size-warning';
+    warning.textContent='⚠ '+formatFileSize(t.file_size)+' · بالای ۲۰ مگابایت';
+    tm.append(warning);
+  }
   const dur=document.createElement('div');dur.className='tdur';dur.textContent=t.duration?fmtTime(t.duration):'';
   const heart=document.createElement('button');heart.type='button';heart.className='heart'+(t.liked?' on':'');heart.textContent='♥';
   heart.title='علاقه‌مندی';
   heart.addEventListener('click',e=>{e.stopPropagation();toggleLike(t.id,heart)});
-  const btn=document.createElement('button');btn.className='playico';btn.type='button';btn.textContent='▶';
-  btn.addEventListener('click',e=>{e.stopPropagation();bump(btn);playFromTrackList(listRef,indexInList)});
+  const btn=document.createElement('button');btn.className='playico'+(tooLarge?' blocked':'');btn.type='button';btn.textContent=tooLarge?'⚠':'▶';
+  btn.title=tooLarge?'این فایل به‌دلیل حجم بالای ۲۰ مگابایت قابل پخش نیست':'پخش آهنگ';
+  btn.addEventListener('click',e=>{e.stopPropagation();if(tooLarge){warnOversizeTrack(t);return;}bump(btn);playFromTrackList(listRef,indexInList)});
   const del=document.createElement('button');del.type='button';del.className='heart';del.textContent='✕';del.title='حذف از آرشیو';
   del.style.fontSize='12px';
   del.addEventListener('click',async e=>{
@@ -941,23 +964,30 @@ function makeTrackRow(t, indexInList, listRef){
     }catch(err){setStatus('حذف',err.message,'error')}
   });
   row.append(art,tm,dur,heart,del,btn);
-  row.addEventListener('click',()=>playFromTrackList(listRef,indexInList));
+  row.addEventListener('click',()=>{if(tooLarge){warnOversizeTrack(t);return;}playFromTrackList(listRef,indexInList)});
   return row;
 }
 
 function playFromTrackList(list,index){
-  QUEUE=list.map(t=>({
+  const selected=list[index];
+  const playable=(list||[]).filter(t=>!isOversizeTrack(t));
+  const skipped=(list||[]).length-playable.length;
+  if(!playable.length){if(selected)warnOversizeTrack(selected);return;}
+  QUEUE=playable.map(t=>({
     id:t.id,
     title:t.title||t.file_name||'بدون عنوان',
     artist:t.performer||t.artist||'',
     duration:t.duration||0,
+    file_size:t.file_size||0,
     sessionId:t.session_id||t.sessionId,
     album:t.album||'',
     has_cover:!!t.has_cover,
     has_thumb:!!t.has_thumb,
     liked:!!t.liked
   }));
-  Q_INDEX=index;
+  Q_INDEX=playable.findIndex(t=>String(t.id)===String(selected?.id));
+  if(Q_INDEX<0)Q_INDEX=0;
+  if(skipped)setStatus('چند آهنگ از صف پخش حذف شدند',skipped+' آهنگ به‌دلیل حجم بالای ۲۰ مگابایت رد شدند.','error');
   playCurrent();
 }
 
@@ -1061,18 +1091,25 @@ function renderLikesList(){
 
 
 function playFromAlbum(albumData,index){
-  QUEUE=albumData.tracks.map(t=>({
+  const selected=albumData.tracks[index];
+  const playable=albumData.tracks.filter(t=>!isOversizeTrack(t));
+  const skipped=albumData.tracks.length-playable.length;
+  if(!playable.length){if(selected)warnOversizeTrack(selected);return;}
+  QUEUE=playable.map(t=>({
     id:t.id,
     title:t.title||t.file_name||'بدون عنوان',
     artist:t.performer||albumData.album.artist,
     duration:t.duration||0,
+    file_size:t.file_size||0,
     sessionId:albumData.album.id,
     album:albumData.album.album,
     has_cover:albumData.has_cover,
     has_thumb:!!t.has_thumb,
     liked:!!t.liked
   }));
-  Q_INDEX=index;
+  Q_INDEX=playable.findIndex(t=>String(t.id)===String(selected?.id));
+  if(Q_INDEX<0)Q_INDEX=0;
+  if(skipped)setStatus('چند آهنگ از صف پخش حذف شدند',skipped+' آهنگ به‌دلیل حجم بالای ۲۰ مگابایت رد شدند.','error');
   playCurrent();
 }
 
