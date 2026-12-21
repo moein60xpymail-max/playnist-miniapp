@@ -1,7 +1,5 @@
-# Playnist Mini App v0.8.0
+# Playnist Mini App v0.8.1
 
-- Album/Single: «＋ افزودن ترک» → import session appended to current album
-- Now Playing: LTR seek + transport (progress left→right, prev/next correct)
-- Sleep: in-app sheet (Off / End of track / 15–60 min), English labels
-- Playlist sheet close (X / backdrop) fixed
-- Ambient background gradient from cover colors
+- Now Playing ambient: style 2+4 (vertical color wash + radial bloom from cover)
+- Fix ambient never applying (wrong id nowplay vs nowPlay)
+- cover images crossOrigin=anonymous so canvas can sample colors

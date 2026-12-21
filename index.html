@@ -184,12 +184,23 @@ html,body{overflow-x:hidden;max-width:100vw}
 .playerbar .seek input[type=range], .nowplay .np-seek input[type=range] {
   direction: ltr;
 }
-#nowplay.nowplay {
+.nowplay {
   background: var(--np-bg, #100d18);
-  transition: background .45s ease;
+  transition: background .5s ease;
+  position: relative;
 }
-#nowplay .np-art-wrap, #nowplay .np-art {
-  box-shadow: 0 12px 40px #0006;
+.nowplay::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background: var(--np-bloom, transparent);
+  transition: background .5s ease;
+}
+.nowplay > * { position: relative; z-index: 1; }
+.nowplay .np-art-wrap, .nowplay .np-art, .nowplay .np-cover, #npArt {
+  box-shadow: 0 16px 48px rgba(0,0,0,.45), 0 0 60px var(--np-glow, transparent);
 }
 .sheet { z-index: 120; }
 .sheet.hidden { display: none !important; pointer-events: none; }
@@ -489,6 +500,7 @@ function setStatus(title,msg,kind='info'){
 
 function go(id){
   document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));
+  if(id==='nowplay'||id==='nowPlay'||id==='player'){setTimeout(applyNowplayAmbient,120);}
   document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.go===id));
   window.scrollTo({top:0,behavior:'smooth'});
   if(tg)tg.HapticFeedback?.selectionChanged?.();
@@ -588,9 +600,15 @@ function paintImg(el, src){
   el.textContent='';
   let img=el.querySelector('img');
   if(!img){img=document.createElement('img');img.alt='art';el.append(img)}
-  img.onload=function(){if(el&&el.id==='npArt'&&typeof applyNowplayAmbient==='function')applyNowplayAmbient()};
+  img.crossOrigin='anonymous';
+  img.onload=function(){
+    if(el && (el.id==='npArt' || el.classList.contains('np-art')) && typeof applyNowplayAmbient==='function'){
+      applyNowplayAmbient();
+    }
+  };
   img.onerror=()=>{el.textContent='♫';if(img.parentNode)img.remove()};
   if(img.getAttribute('data-src')!==src){img.setAttribute('data-src',src);img.src=src}
+  else if(img.complete && img.naturalWidth){img.onload()}
 }
 
 /**
@@ -1191,36 +1209,48 @@ function averageCoverColor(imgEl){
     const img=imgEl && (imgEl.tagName==='IMG'?imgEl:imgEl.querySelector('img'));
     if(!img||!img.naturalWidth)return null;
     const c=document.createElement('canvas');
-    const w=24,h=24; c.width=w;c.height=h;
+    const w=32,h=32; c.width=w;c.height=h;
     const ctx=c.getContext('2d',{willReadFrequently:true});
     ctx.drawImage(img,0,0,w,h);
     const data=ctx.getImageData(0,0,w,h).data;
     let r=0,g=0,b=0,n=0;
+    // weight saturated pixels more for stronger accent
     for(let i=0;i<data.length;i+=4){
-      const a=data[i+3]; if(a<128)continue;
-      r+=data[i]; g+=data[i+1]; b+=data[i+2]; n++;
+      const a=data[i+3]; if(a<120)continue;
+      let R=data[i],G=data[i+1],B=data[i+2];
+      const max=Math.max(R,G,B),min=Math.min(R,G,B);
+      const sat=max===0?0:(max-min)/max;
+      const wgt=1+sat*2;
+      r+=R*wgt; g+=G*wgt; b+=B*wgt; n+=wgt;
     }
     if(!n)return null;
     r=Math.round(r/n); g=Math.round(g/n); b=Math.round(b/n);
-    // darken for readable UI
-    const mix=0.35;
-    r=Math.round(r*mix); g=Math.round(g*mix); b=Math.round(b*mix);
     return {r,g,b};
   }catch(_){return null}
 }
 function applyNowplayAmbient(){
-  const np=$('nowplay'); if(!np)return;
-  const art=$('npArt');
-  const col=averageCoverColor(art);
+  const np = $('nowPlay') || document.querySelector('.nowplay');
+  if(!np) return;
+  const art = $('npArt');
+  const col = averageCoverColor(art);
   if(!col){
-    np.style.setProperty('--np-bg','#100d18');
+    np.style.background = 'linear-gradient(180deg,#1a1230 0%,#100d18 50%,#0a0810 100%)';
     return;
   }
-  const {r,g,b}=col;
-  const bg=`radial-gradient(ellipse at 50% 0%, rgba(${r},${g},${b},0.95) 0%, #100d18 70%)`;
-  np.style.setProperty('--np-bg', bg);
-  np.style.background=bg;
+  let {r,g,b} = col;
+  // Style 4: vertical color wash (richer top → black bottom)
+  const tR = Math.min(255, Math.round(r * 0.72));
+  const tG = Math.min(255, Math.round(g * 0.72));
+  const tB = Math.min(255, Math.round(b * 0.72));
+  const mR = Math.round(r * 0.32), mG = Math.round(g * 0.32), mB = Math.round(b * 0.32);
+  // Style 2: bloom behind cover (radial glow)
+  const glow = `radial-gradient(ellipse 85% 55% at 50% 32%, rgba(${tR},${tG},${tB},0.75) 0%, rgba(${mR},${mG},${mB},0.28) 42%, transparent 68%)`;
+  const wash = `linear-gradient(180deg, rgb(${tR},${tG},${tB}) 0%, rgb(${mR},${mG},${mB}) 38%, #0c0a12 78%, #07060c 100%)`;
+  np.style.background = glow + ', ' + wash;
+  np.style.transition = 'background .55s ease';
 }
+
+
 
 async function playCurrent(){
   if(Q_INDEX<0||Q_INDEX>=QUEUE.length)return;
@@ -1254,7 +1284,8 @@ async function playCurrent(){
   // Always force per-track art on mini + full player (never leave album collage)
   setTrackArt($('pbCover'), t.id, t.sessionId, !!t.has_thumb, 'player');
   setTrackArt($('npArt'), t.id, t.sessionId, !!t.has_thumb, 'player');
-  setTimeout(applyNowplayAmbient, 80);
+  setTimeout(applyNowplayAmbient, 150);
+  setTimeout(applyNowplayAmbient, 600);
   if(!artSrc){
     setStatus('کاور','کاور ترک لود نشد؛ پخش ادامه می‌یابد.','info');
   }
