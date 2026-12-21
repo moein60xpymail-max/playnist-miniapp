@@ -1,6 +1,7 @@
-# Playnist Mini App v0.7.9
+# Playnist Mini App v0.8.0
 
-- Show a warning badge and file size for tracks larger than 20 MiB.
-- Block direct playback of oversized tracks with a clear Persian explanation.
-- Skip oversized tracks from Play All / queue playback.
-- Preserve normal behavior for tracks at or below 20 MiB and for tracks with unknown size.
+- Album/Single: «＋ افزودن ترک» → import session appended to current album
+- Now Playing: LTR seek + transport (progress left→right, prev/next correct)
+- Sleep: in-app sheet (Off / End of track / 15–60 min), English labels
+- Playlist sheet close (X / backdrop) fixed
+- Ambient background gradient from cover colors
