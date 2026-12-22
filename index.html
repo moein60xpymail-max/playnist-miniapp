@@ -113,8 +113,8 @@ textarea.field{min-height:90px;resize:vertical}
 .playerbar .seek span{font-size:9px;color:var(--muted);min-width:30px;font-variant-numeric:tabular-nums}
 
 /* Full Now Playing screen */
-.nowplay{position:fixed;inset:0;z-index:80;background:linear-gradient(180deg,#1a1230 0%,#100d18 45%,#0c0a12 100%);display:none;flex-direction:column;max-width:560px;margin:0 auto;padding:12px 18px calc(18px + env(safe-area-inset-bottom,0px))}
-.nowplay.open{display:flex}
+.nowplay{position:fixed;inset:0;z-index:80;background:linear-gradient(180deg,#1a1230 0%,#100d18 45%,#0c0a12 100%);display:none !important;flex-direction:column;max-width:560px;margin:0 auto;padding:12px 18px calc(18px + env(safe-area-inset-bottom,0px))}
+.nowplay.open{display:flex !important}
 .nowplay .np-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
 .nowplay .np-top button{border:0;background:var(--panel2);color:var(--white);border-radius:12px;padding:8px 12px;font:12px Tahoma}
 .nowplay .np-art-wrap{flex:1;display:flex;align-items:center;justify-content:center;padding:12px 0;min-height:0}
@@ -499,14 +499,26 @@ function setStatus(title,msg,kind='info'){
 }
 
 function go(id){
+  // Never leave full-screen player stuck over other pages
+  if(typeof closeNowPlaying==='function') closeNowPlaying();
   document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));
-  if(id==='nowplay'||id==='nowPlay'||id==='player'){setTimeout(applyNowplayAmbient,120);}
   document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.go===id));
-  window.scrollTo({top:0,behavior:'smooth'});
+  window.scrollTo({top:0,behavior:'instant' in window?undefined:0});
+  try{window.scrollTo(0,0)}catch(_){}
+
   if(tg)tg.HapticFeedback?.selectionChanged?.();
   if(id!=='album'&&id!=='artistDetail') LAST_PAGE=id;
 }
-document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.go)));
+document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>{closeNowPlaying();go(b.dataset.go)}));
+/* Phase A lazy */
+
+document.querySelectorAll('[data-go="tracks"]').forEach(b=>b.addEventListener('click',()=>{closeNowPlaying();refreshTracks().catch(()=>{});}));
+document.querySelectorAll('[data-go="catalog"]').forEach(b=>b.addEventListener('click',()=>{closeNowPlaying();refreshCatalog().catch(()=>{});}));
+document.querySelectorAll('[data-go="artists"]').forEach(b=>b.addEventListener('click',()=>{closeNowPlaying();refreshCatalogArtists().catch(()=>{});}));
+document.querySelectorAll('[data-go="likes"]').forEach(b=>b.addEventListener('click',()=>{closeNowPlaying();refreshLikes().catch(()=>{});}));
+document.querySelectorAll('[data-go="playlists"]').forEach(b=>b.addEventListener('click',()=>{closeNowPlaying();refreshPlaylists().catch(()=>{});}));
+document.querySelectorAll('[data-go="home"]').forEach(b=>b.addEventListener('click',()=>closeNowPlaying()));
+
 document.querySelectorAll('[data-back]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.back)));
 
 async function api(path,opts={}){
@@ -859,7 +871,7 @@ async function openAlbum(sessionId){
     $('albumSummary').textContent=d.album.summary||'';
     const cov=$('albumCover');cov.textContent='♫';const old=cov.querySelector('img');if(old)old.remove();
     if(d.has_cover)setCoverEl(cov,sessionId);
-    cov.onclick=()=>{if(d.has_cover){openNowPlaying();setCoverEl($('npArt'),sessionId)}};
+    cov.onclick=()=>{}; // full-screen only from mini player bar
     const box=$('trackList');box.replaceChildren();
     const albumList=d.tracks.map(t=>({
       id:t.id,title:t.title,file_name:t.file_name,performer:t.performer,artist:d.album.artist,
@@ -1168,9 +1180,18 @@ function updateNowPlayingUI(){
 function openNowPlaying(){
   if(!QUEUE.length){setStatus('پلیر','ابتدا یک ترک پخش کن.','info');return}
   updateNowPlayingUI();
+  const t=QUEUE[Q_INDEX];
+  if(t){
+    setTrackArt($('npArt'), t.id, t.sessionId, !!t.has_thumb, 'player');
+  }
   $('nowPlay').classList.add('open');
+  setTimeout(applyNowplayAmbient, 250);
+  setTimeout(applyNowplayAmbient, 800);
 }
-function closeNowPlaying(){$('nowPlay').classList.remove('open')}
+function closeNowPlaying(){
+  const el=$('nowPlay');
+  if(el) el.classList.remove('open');
+}
 
 
 async function startAppendTracks(){
@@ -1234,20 +1255,16 @@ function applyNowplayAmbient(){
   const art = $('npArt');
   const col = averageCoverColor(art);
   if(!col){
-    np.style.background = 'linear-gradient(180deg,#1a1230 0%,#100d18 50%,#0a0810 100%)';
+    np.style.background = 'linear-gradient(180deg,#1a1230 0%,#100d18 55%,#0a0810 100%)';
     return;
   }
   let {r,g,b} = col;
-  // Style 4: vertical color wash (richer top → black bottom)
-  const tR = Math.min(255, Math.round(r * 0.72));
-  const tG = Math.min(255, Math.round(g * 0.72));
-  const tB = Math.min(255, Math.round(b * 0.72));
-  const mR = Math.round(r * 0.32), mG = Math.round(g * 0.32), mB = Math.round(b * 0.32);
-  // Style 2: bloom behind cover (radial glow)
-  const glow = `radial-gradient(ellipse 85% 55% at 50% 32%, rgba(${tR},${tG},${tB},0.75) 0%, rgba(${mR},${mG},${mB},0.28) 42%, transparent 68%)`;
-  const wash = `linear-gradient(180deg, rgb(${tR},${tG},${tB}) 0%, rgb(${mR},${mG},${mB}) 38%, #0c0a12 78%, #07060c 100%)`;
-  np.style.background = glow + ', ' + wash;
-  np.style.transition = 'background .55s ease';
+  const tR = Math.min(255, Math.round(r * 0.55));
+  const tG = Math.min(255, Math.round(g * 0.55));
+  const tB = Math.min(255, Math.round(b * 0.55));
+  const mR = Math.round(r * 0.22), mG = Math.round(g * 0.22), mB = Math.round(b * 0.22);
+  // Full-page wash only — no square bloom layer on the cover itself
+  np.style.background = `linear-gradient(180deg, rgb(${tR},${tG},${tB}) 0%, rgb(${mR},${mG},${mB}) 40%, #0c0a12 78%, #07060c 100%)`;
 }
 
 
@@ -1261,7 +1278,7 @@ async function playCurrent(){
   $('pbDur').textContent=t.duration?fmtTime(t.duration):'—';
   $('pbCur').textContent='0:00';
   $('pbSeek').value=0;
-  setTrackArt($('pbCover'), t.id, t.sessionId, !!t.has_thumb, 'player');
+  setTrackArt($('pbCover'), t.id, t.sessionId, !!t.has_thumb, 'list');
   highlightPlaying();
   updatePlayerPage();
   updateNowPlayingUI();
@@ -1274,20 +1291,11 @@ async function playCurrent(){
     }
   }catch(e){}
 
-  // Block audio until HQ cover is fully loaded (spinner on art)
-  const artEls=[$('pbCover'),$('npArt')];
-  setCoverLoading(artEls, true);
-  $('pbPlay').textContent='…';
-  $('npPlay').textContent='…';
-  const artSrc=await waitForHqCover(t.id, t.sessionId, artEls);
-  setCoverLoading(artEls, false);
-  // Always force per-track art on mini + full player (never leave album collage)
-  setTrackArt($('pbCover'), t.id, t.sessionId, !!t.has_thumb, 'player');
-  setTrackArt($('npArt'), t.id, t.sessionId, !!t.has_thumb, 'player');
-  setTimeout(applyNowplayAmbient, 150);
-  setTimeout(applyNowplayAmbient, 600);
-  if(!artSrc){
-    setStatus('کاور','کاور ترک لود نشد؛ پخش ادامه می‌یابد.','info');
+    // Fast path: mini-bar uses light cover; full HQ only when user opens Now Playing
+  setTrackArt($('pbCover'), t.id, t.sessionId, !!t.has_thumb, 'list');
+  if($('nowPlay') && $('nowPlay').classList.contains('open')){
+    setTrackArt($('npArt'), t.id, t.sessionId, !!t.has_thumb, 'player');
+    setTimeout(applyNowplayAmbient, 200);
   }
 
   const src=mediaSrc('/api/v1/media/track/'+t.id);
@@ -1704,20 +1712,19 @@ async function refreshStatsSummary(){
 
 
 async function refreshAll(){
+  // Phase A: light boot — only what home needs; heavy lists load on tab open
   const results=await Promise.allSettled([
     refreshDashboard(),
-    refreshArchives(),
     refreshCatalog(),
-    refreshTracks(),
-    refreshLikes(),
-    refreshPlaylists(),
-    refreshCatalogArtists(),
     refreshStatsSummary(),
-    
   ]);
   const dash=results[0];
   if(dash.status==='rejected') throw dash.reason;
+  // background warm-up (do not block UI)
+  setTimeout(()=>{refreshPlaylists().catch(()=>{});}, 400);
+  setTimeout(()=>{refreshLikes().catch(()=>{});}, 800);
 }
+
 (async()=>{
   if(TOKEN){
     $('loginBox').classList.add('hidden');

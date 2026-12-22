@@ -1,5 +1,8 @@
-# Playnist Mini App v0.8.1
+# Playnist Mini App v0.8.2 — Phase A (light + full-screen fix)
 
-- Now Playing ambient: style 2+4 (vertical color wash + radial bloom from cover)
-- Fix ambient never applying (wrong id nowplay vs nowPlay)
-- cover images crossOrigin=anonymous so canvas can sample colors
+- Full-screen Now Playing ONLY from bottom mini-player bar (cover/info click)
+- Closed automatically on every tab/page change
+- Album cover click no longer opens full-screen
+- Boot loads only dashboard+catalog; tracks/artists/likes lazy on tab
+- Play starts without waiting for HQ cover; HQ when opening full player
+- List covers use light mode; ambient gradient simplified (no square bloom)
